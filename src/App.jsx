@@ -125,6 +125,8 @@ export default function App() {
   const [randomModalOpen, setRandomModalOpen] = useState(false)
   const [randomRange, setRandomRange] = useState('any')
   const [randomPick, setRandomPick] = useState(null)
+  const [isRolling, setIsRolling] = useState(false)
+  const [rollLandId, setRollLandId] = useState(0)
   const [pendingToggle, setPendingToggle] = useState(null)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
@@ -136,6 +138,7 @@ export default function App() {
 
   const toastTimerRef = useRef(null)
   const highlightTimerRef = useRef(null)
+  const rollTimerRef = useRef(null)
   const pendingBoxesRef = useRef(new Set())
   const boxRefs = useRef(new Map())
 
@@ -164,6 +167,7 @@ export default function App() {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
       if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
+      if (rollTimerRef.current) clearTimeout(rollTimerRef.current)
     }
   }, [])
 
@@ -247,6 +251,11 @@ export default function App() {
     if (!randomModalOpen && pendingToggle === null && !confirmSignOut && !milestone) return
     function handleKeyDown(e) {
       if (e.key === 'Escape' && !signingOut) {
+        if (rollTimerRef.current) {
+          clearTimeout(rollTimerRef.current)
+          rollTimerRef.current = null
+        }
+        setIsRolling(false)
         setRandomModalOpen(false)
         setPendingToggle(null)
         setConfirmSignOut(false)
@@ -426,19 +435,80 @@ export default function App() {
     }
   }
 
-  function rollInRange(rangeId, excludeAmount = null) {
+  function clearRollTimer() {
+    if (rollTimerRef.current) {
+      clearTimeout(rollTimerRef.current)
+      rollTimerRef.current = null
+    }
+  }
+
+  function closeRandomModal() {
+    clearRollTimer()
+    setIsRolling(false)
+    setRandomModalOpen(false)
+  }
+
+  function startRoll(rangeId, excludeAmount = null) {
+    clearRollTimer()
+
     const range = RANDOM_RANGES.find((r) => r.id === rangeId) ?? RANDOM_RANGES[0]
     const unsavedInRange = ALL_BOXES.filter(
       (n) => n >= range.min && n <= range.max && !savedSet.has(n),
     )
+
     if (unsavedInRange.length === 0) {
-      return null
+      setIsRolling(false)
+      setRandomPick(null)
+      return false
     }
+
     const candidates =
       unsavedInRange.length > 1 && excludeAmount !== null
         ? unsavedInRange.filter((n) => n !== excludeAmount)
         : unsavedInRange
-    return candidates[Math.floor(Math.random() * candidates.length)]
+    const finalPick = candidates[Math.floor(Math.random() * candidates.length)]
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReduced || unsavedInRange.length === 1) {
+      setIsRolling(false)
+      setRandomPick(finalPick)
+      setRollLandId((id) => id + 1)
+      return true
+    }
+
+    // Decelerating slot-machine spin through unsaved boxes before landing on finalPick
+    const stepDelays = [35, 40, 45, 50, 60, 70, 82, 96, 115, 138]
+    let stepIdx = 0
+    let lastShown = excludeAmount
+
+    setIsRolling(true)
+
+    const tick = () => {
+      if (stepIdx < stepDelays.length) {
+        const spinPool =
+          unsavedInRange.length > 1
+            ? unsavedInRange.filter((n) => n !== lastShown)
+            : unsavedInRange
+        const nextDisplay = spinPool[Math.floor(Math.random() * spinPool.length)]
+        lastShown = nextDisplay
+        setRandomPick(nextDisplay)
+
+        const delay = stepDelays[stepIdx]
+        stepIdx += 1
+        rollTimerRef.current = setTimeout(tick, delay)
+      } else {
+        rollTimerRef.current = null
+        setRandomPick(finalPick)
+        setIsRolling(false)
+        setRollLandId((id) => id + 1)
+      }
+    }
+
+    tick()
+    return true
   }
 
   function openRandomPicker() {
@@ -446,31 +516,28 @@ export default function App() {
       showToast('All 365 boxes are already saved!')
       return
     }
-    const picked = rollInRange(randomRange)
-    if (picked !== null) {
-      setRandomPick(picked)
-      setRandomModalOpen(true)
-      return
-    }
-    // Current range is completed; fall back to Any
-    setRandomRange('any')
-    setRandomPick(rollInRange('any'))
     setRandomModalOpen(true)
+    const ok = startRoll(randomRange)
+    if (!ok) {
+      setRandomRange('any')
+      startRoll('any')
+    }
   }
 
   function handleChangeRandomRange(nextRangeId) {
     setRandomRange(nextRangeId)
-    setRandomPick(rollInRange(nextRangeId))
+    startRoll(nextRangeId)
   }
 
   function handleRollAgain() {
-    setRandomPick(rollInRange(randomRange, randomPick))
+    if (isRolling) return
+    startRoll(randomRange, randomPick)
   }
 
   function handleSaveRandomPick() {
-    if (randomPick === null) return
+    if (randomPick === null || isRolling) return
     const targetAmount = randomPick
-    setRandomModalOpen(false)
+    closeRandomModal()
     setRandomPick(null)
     if (searchQuery) setSearchQuery('')
     if (filterMode === 'unsaved') setFilterMode('all')
@@ -1039,7 +1106,7 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="random-pick-title"
-          onClick={() => setRandomModalOpen(false)}
+          onClick={closeRandomModal}
           className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0814]/70 p-5 backdrop-blur-sm"
         >
           <div
@@ -1050,7 +1117,7 @@ export default function App() {
               id="random-pick-title"
               className="text-[12px] font-semibold uppercase tracking-wider text-[#7C3AED] dark:text-[#A78BFA]"
             >
-              Random Box Pick
+              {isRolling ? 'Rolling...' : 'Random Box Pick'}
             </p>
 
             {/* Budget Range Chips */}
@@ -1076,11 +1143,16 @@ export default function App() {
 
             <div className="my-5 flex flex-col items-center">
               {randomPick !== null ? (
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-2xl font-extrabold text-white shadow-lg tabular-nums">
+                <div
+                  key={isRolling ? 'rolling' : `landed-${rollLandId}`}
+                  className={`flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-[26px] font-extrabold text-white shadow-lg tabular-nums select-none ${
+                    isRolling ? 'random-tile-rolling opacity-90' : 'random-tile-landed'
+                  }`}
+                >
                   {formatPeso(randomPick)}
                 </div>
               ) : (
-                <div className="stat-box flex h-20 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold text-[#70678A] dark:text-[#A89EC4]">
+                <div className="stat-box flex h-24 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold text-[#70678A] dark:text-[#A89EC4]">
                   All boxes in this range are saved!
                 </div>
               )}
@@ -1089,26 +1161,26 @@ export default function App() {
             <div className="flex flex-col gap-2">
               <button
                 type="button"
-                disabled={randomPick === null}
+                disabled={randomPick === null || isRolling}
                 onClick={handleSaveRandomPick}
                 className="cta-btn flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold text-white disabled:opacity-45"
               >
                 <CheckIcon className="h-4 w-4" />
-                <span>Mark as Saved</span>
+                <span>{isRolling ? 'Rolling...' : 'Mark as Saved'}</span>
               </button>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  disabled={randomPick === null}
+                  disabled={randomPick === null || isRolling}
                   onClick={handleRollAgain}
                   className="stat-box flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[#8B5CF6]/40 disabled:opacity-45 dark:text-[#DDD6FE]"
                 >
-                  <RefreshIcon />
+                  <RefreshIcon className={isRolling ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
                   <span>Roll Again</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setRandomModalOpen(false)}
+                  onClick={closeRandomModal}
                   className="rounded-xl py-2.5 text-[12px] font-semibold text-[#7A7194] transition-colors hover:text-[#1C1532] dark:text-[#9A90B8] dark:hover:text-white"
                 >
                   Cancel
