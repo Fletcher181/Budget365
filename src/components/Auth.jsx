@@ -1,104 +1,591 @@
-import { useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  getRememberMePreference,
+  getSavedEmail,
+  setRememberMePreference,
+  setSavedEmail,
+  supabase,
+} from '../lib/supabase'
 import ThemeToggle from './ThemeToggle'
 
-export default function Auth({ darkMode, onToggleTheme }) {
-  const [isSignUp, setIsSignUp] = useState(false)
-  const [email, setEmail] = useState('')
+function formatAuthError(errorObj) {
+  const msg = errorObj?.message ?? 'Something went wrong. Please try again.'
+  const lower = msg.toLowerCase()
+  if (lower.includes('rate limit') || lower.includes('too many requests')) {
+    return 'Too many emails sent recently. Please try again in a few minutes.'
+  }
+  if (lower.includes('invalid login credentials')) {
+    return 'Invalid credentials. Try again.'
+  }
+  return msg
+}
+
+function getPasswordStrength(password) {
+  if (!password) return { score: 0, label: '', color: '' }
+  if (password.length < 6) {
+    return { score: 1, label: 'At least 6 characters', color: 'bg-red-400' }
+  }
+  let score = 1
+  if (password.length >= 8) score += 1
+  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1
+  if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score += 1
+
+  if (score <= 2) return { score: 2, label: 'Fair', color: 'bg-amber-400' }
+  if (score === 3) return { score: 3, label: 'Good', color: 'bg-[#8B5CF6]' }
+  return { score: 4, label: 'Strong', color: 'bg-emerald-400' }
+}
+
+function MailIcon({ className = 'h-[18px] w-[18px]' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  )
+}
+
+function LockIcon({ className = 'h-[18px] w-[18px]' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  )
+}
+
+function ShieldCheckIcon({ className = 'h-[18px] w-[18px]' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  )
+}
+
+function LoginArrowIcon({ className = 'h-[18px] w-[18px]' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+      <polyline points="10 17 15 12 10 7" />
+      <line x1="15" y1="12" x2="3" y2="12" />
+    </svg>
+  )
+}
+
+function UserPlusIcon({ className = 'h-[18px] w-[18px]' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <line x1="19" y1="8" x2="19" y2="14" />
+      <line x1="22" y1="11" x2="16" y2="11" />
+    </svg>
+  )
+}
+
+function SendIcon({ className = 'h-[17px] w-[17px]' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+      <path d="m21.854 2.147-10.94 10.939" />
+    </svg>
+  )
+}
+
+function EyeIcon({ open }) {
+  if (open) {
+    return (
+      <svg
+        className="h-[18px] w-[18px]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    )
+  }
+  return (
+    <svg
+      className="h-[18px] w-[18px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+      <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+      <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+      <path d="m2 2 20 20" />
+    </svg>
+  )
+}
+
+function Spinner() {
+  return (
+    <svg
+      className="h-[18px] w-[18px] animate-spin text-white"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+      <path
+        className="opacity-90"
+        fill="currentColor"
+        d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"
+      />
+    </svg>
+  )
+}
+
+export default function Auth({
+  darkMode,
+  onToggleTheme,
+  isRecovery = false,
+  onRecoveryComplete,
+}) {
+  const [view, setView] = useState(isRecovery ? 'recovery' : 'signin')
+  const [email, setEmail] = useState(() => getSavedEmail())
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(() => getRememberMePreference())
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [resendCooldown, setResendCooldown] = useState(0)
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  async function handleSubmit(e) {
+  // Resend cooldown countdown
+  useEffect(() => {
+    if (resendCooldown <= 0) return
+    const timer = setTimeout(() => {
+      setResendCooldown((prev) => prev - 1)
+    }, 1000)
+    return () => clearTimeout(timer)
+  }, [resendCooldown])
+
+  // Auto-dismiss error messages after 3.5 seconds (keep unconfirmed-email resend prompt visible)
+  useEffect(() => {
+    if (!error || unconfirmedEmail) return
+    const timer = setTimeout(() => {
+      setError('')
+    }, 3500)
+    return () => clearTimeout(timer)
+  }, [error, unconfirmedEmail])
+
+  // Auto-dismiss status messages after 4 seconds
+  useEffect(() => {
+    if (!message) return
+    const timer = setTimeout(() => {
+      setMessage('')
+    }, 4000)
+    return () => clearTimeout(timer)
+  }, [message])
+
+  const passwordStrength = useMemo(() => getPasswordStrength(password), [password])
+  const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword
+  const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword
+
+  function switchView(nextView) {
+    setView(nextView)
+    setError('')
+    setMessage('')
+    setUnconfirmedEmail('')
+    setPassword('')
+    setConfirmPassword('')
+    setShowPassword(false)
+    setShowConfirmPassword(false)
+  }
+
+  async function handleSignIn(e) {
     e.preventDefault()
     if (!supabase) return
 
+    const trimmedEmail = email.trim()
     setLoading(true)
     setError('')
     setMessage('')
+    setUnconfirmedEmail('')
 
-    const trimmedEmail = email.trim()
+    setRememberMePreference(rememberMe)
+    setSavedEmail(rememberMe ? trimmedEmail : '')
 
-    const { data, error: authError } = isSignUp
-      ? await supabase.auth.signUp({ email: trimmedEmail, password })
-      : await supabase.auth.signInWithPassword({ email: trimmedEmail, password })
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: trimmedEmail,
+      password,
+    })
 
     if (authError) {
-      setError(authError.message)
-    } else if (isSignUp && !data.session) {
-      setMessage('Account created! Check your email to confirm, then sign in.')
+      if (authError.message.toLowerCase().includes('email not confirmed')) {
+        setError('Your email is not confirmed yet. Check your inbox or resend the link below.')
+        setUnconfirmedEmail(trimmedEmail)
+      } else {
+        setError(formatAuthError(authError))
+      }
     }
 
     setLoading(false)
   }
 
-  return (
-    <div className="app-bg min-h-screen text-[#1C1532] dark:text-[#F7F5FF]">
-      <div className="mx-auto flex min-h-screen max-w-[430px] flex-col px-5 pt-6 pb-10">
-        <header className="relative mb-6 flex h-10 items-center justify-center">
-          <span className="text-[17px] font-semibold tracking-tight">365 Peso Challenge</span>
-          <ThemeToggle darkMode={darkMode} onToggle={onToggleTheme} className="absolute right-0" />
-        </header>
+  async function handleSignUp(e) {
+    e.preventDefault()
+    if (!supabase) return
 
-        <div className="my-auto">
-          <section className="hero-card w-full rounded-[24px] p-6">
-            <h1 className="text-center text-xl font-bold tracking-tight text-[#1C1532] dark:text-white">
-              {isSignUp ? 'Create Account' : 'Welcome Back'}
+    const trimmedEmail = email.trim()
+    setError('')
+    setMessage('')
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.')
+      return
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match. Please re-enter them.')
+      return
+    }
+
+    setLoading(true)
+    setRememberMePreference(true)
+    setSavedEmail(trimmedEmail)
+
+    const { data, error: authError } = await supabase.auth.signUp({
+      email: trimmedEmail,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin,
+      },
+    })
+
+    if (authError) {
+      setError(formatAuthError(authError))
+    } else if (data?.user?.identities && data.user.identities.length === 0) {
+      setError('An account with this email already exists. Try logging in instead.')
+    } else if (!data.session) {
+      setView('verify')
+      setResendCooldown(60)
+      setPassword('')
+      setConfirmPassword('')
+    }
+
+    setLoading(false)
+  }
+
+  async function handleForgotPassword(e) {
+    e.preventDefault()
+    if (!supabase) return
+
+    const trimmedEmail = email.trim()
+    setLoading(true)
+    setError('')
+    setMessage('')
+
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
+      redirectTo: window.location.origin,
+    })
+
+    if (resetError) {
+      setError(formatAuthError(resetError))
+    } else {
+      setView('reset-sent')
+      setResendCooldown(60)
+    }
+
+    setLoading(false)
+  }
+
+  async function handleUpdatePassword(e) {
+    e.preventDefault()
+    if (!supabase) return
+
+    setError('')
+    setMessage('')
+
+    if (password.length < 6) {
+      setError('New password must be at least 6 characters long.')
+      return
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match. Please re-enter them.')
+      return
+    }
+
+    setLoading(true)
+    const { error: updateError } = await supabase.auth.updateUser({ password })
+
+    if (updateError) {
+      setError(updateError.message)
+      setLoading(false)
+      return
+    }
+
+    setLoading(false)
+    if (onRecoveryComplete) {
+      onRecoveryComplete()
+    }
+  }
+
+  async function handleResendConfirmation(targetEmail) {
+    if (!supabase || !targetEmail || resendCooldown > 0) return
+
+    setResending(true)
+    setError('')
+    setMessage('')
+
+    const { error: resendError } = await supabase.auth.resend({
+      type: 'signup',
+      email: targetEmail,
+      options: {
+        emailRedirectTo: window.location.origin,
+      },
+    })
+
+    if (resendError) {
+      setError(formatAuthError(resendError))
+    } else {
+      setMessage('A fresh confirmation link has been sent to your inbox.')
+      setResendCooldown(60)
+    }
+
+    setResending(false)
+  }
+
+  async function handleResendReset() {
+    if (!supabase || !email.trim() || resendCooldown > 0) return
+
+    setResending(true)
+    setError('')
+    setMessage('')
+
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin,
+    })
+
+    if (resetError) {
+      setError(formatAuthError(resetError))
+    } else {
+      setMessage('Password reset link resent. Check your inbox and spam folder.')
+      setResendCooldown(60)
+    }
+
+    setResending(false)
+  }
+
+  return (
+    <div className="app-bg flex min-h-screen flex-col text-[#1C1532] dark:text-[#F7F5FF]">
+      {/* Responsive Website Top Bar */}
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-6 sm:px-8">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-base font-extrabold text-white shadow-md shadow-purple-600/30">
+            ₱
+          </div>
+          <span className="text-[15px] font-semibold tracking-tight sm:text-base">
+            365 Peso Challenge
+          </span>
+        </div>
+        <ThemeToggle darkMode={darkMode} onToggle={onToggleTheme} />
+      </header>
+
+      {/* Main Centered Form Container */}
+      <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-5 py-8 sm:px-6 sm:py-12">
+        {/* SIGN IN VIEW */}
+        {view === 'signin' && (
+          <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
+            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#1C1532] sm:text-[34px] dark:text-white">
+              Login to Budget365
             </h1>
-            <p className="mt-1 text-center text-xs text-[#70678A] dark:text-[#A89EC4]">
-              {isSignUp
-                ? 'Start tracking your ₱66,795 savings goal'
-                : 'Sign in to access your savings board'}
+            <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
+              Sign in to your 365 Peso Challenge space.
             </p>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-3">
+            <form onSubmit={handleSignIn} className="mt-8 space-y-5">
+              {/* Email */}
               <div>
-                <label htmlFor="auth-email" className="sr-only">
-                  Email address
+                <label
+                  htmlFor="signin-email"
+                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                >
+                  Email
                 </label>
-                <input
-                  id="auth-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="Email address"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="stat-box w-full rounded-xl px-4 py-3 text-sm text-[#1C1532] placeholder-[#8E86A8] outline-none transition-colors focus:border-[#8B5CF6] dark:text-white dark:placeholder-[#8379A3]"
-                />
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                    <MailIcon />
+                  </span>
+                  <input
+                    id="signin-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                  />
+                </div>
               </div>
 
+              {/* Password */}
               <div>
-                <label htmlFor="auth-password" className="sr-only">
+                <label
+                  htmlFor="signin-password"
+                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                >
                   Password
                 </label>
-                <input
-                  id="auth-password"
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                  placeholder="Password (min. 6 characters)"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="stat-box w-full rounded-xl px-4 py-3 text-sm text-[#1C1532] placeholder-[#8E86A8] outline-none transition-colors focus:border-[#8B5CF6] dark:text-white dark:placeholder-[#8379A3]"
-                />
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                    <LockIcon />
+                  </span>
+                  <input
+                    id="signin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                  >
+                    <EyeIcon open={showPassword} />
+                  </button>
+                </div>
+
+                {/* Remember Me + Forgot Password Row */}
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <label className="flex cursor-pointer items-center gap-2.5 select-none">
+                    <span className="relative flex items-center justify-center">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="peer h-4 w-4 cursor-pointer appearance-none rounded-[5px] border border-[#C4B5FD] bg-transparent transition-all checked:border-[#8B5CF6] checked:bg-[#7C3AED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78BFA] dark:border-[#6D5B9E]"
+                      />
+                      <svg
+                        className="pointer-events-none absolute h-3 w-3 text-white opacity-0 transition-opacity peer-checked:opacity-100"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                    <span className="text-[13px] font-medium text-[#5A4F7A] dark:text-[#B8AFD1]">
+                      Remember me
+                    </span>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => switchView('forgot')}
+                    className="text-[13px] font-medium text-[#7C3AED] transition-colors hover:underline dark:text-[#A78BFA]"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
               </div>
 
               {error && (
-                <p
+                <div
                   role="alert"
-                  className="rounded-xl border border-red-500/25 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-300"
+                  className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
                 >
-                  {error}
-                </p>
+                  <p>{error}</p>
+                  {unconfirmedEmail && (
+                    <button
+                      type="button"
+                      disabled={resending || resendCooldown > 0}
+                      onClick={() => handleResendConfirmation(unconfirmedEmail)}
+                      className="mt-2 inline-flex items-center font-semibold text-[#7C3AED] underline hover:no-underline disabled:opacity-50 dark:text-[#C4B5FD]"
+                    >
+                      {resending
+                        ? 'Sending...'
+                        : resendCooldown > 0
+                          ? `Resend link in ${resendCooldown}s`
+                          : 'Resend confirmation email'}
+                    </button>
+                  )}
+                </div>
               )}
 
               {message && (
                 <p
                   role="status"
-                  className="rounded-xl border border-[#8B5CF6]/25 bg-[#8B5CF6]/10 px-3 py-2 text-xs font-medium text-[#6D28D9] dark:text-[#C4B5FD]"
+                  className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[13px] font-medium text-emerald-700 dark:text-emerald-300"
                 >
                   {message}
                 </p>
@@ -107,26 +594,499 @@ export default function Auth({ darkMode, onToggleTheme }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="cta-btn w-full rounded-2xl py-3 text-sm font-semibold text-white disabled:opacity-60"
+                className="cta-btn mt-2 flex h-[50px] w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-bold text-white disabled:opacity-60 sm:h-[52px]"
               >
-                {loading ? 'Please wait...' : isSignUp ? 'Create Account' : 'Sign In'}
+                {loading ? <Spinner /> : <LoginArrowIcon />}
+                <span>{loading ? 'Logging in...' : 'Login'}</span>
               </button>
             </form>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsSignUp((prev) => !prev)
-                setError('')
-                setMessage('')
-              }}
-              className="mt-4 w-full text-center text-xs font-medium text-[#7C3AED] hover:underline dark:text-[#A78BFA]"
-            >
-              {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Create Account"}
-            </button>
+            <p className="mt-7 text-center text-[13px] text-[#70678A] dark:text-[#A89EC4]">
+              Don&apos;t have an account?{' '}
+              <button
+                type="button"
+                onClick={() => switchView('signup')}
+                className="font-semibold text-[#7C3AED] hover:underline dark:text-[#A78BFA]"
+              >
+                Create Account
+              </button>
+            </p>
           </section>
-        </div>
-      </div>
+        )}
+
+        {/* SIGN UP VIEW */}
+        {view === 'signup' && (
+          <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
+            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#1C1532] sm:text-[34px] dark:text-white">
+              Create Account
+            </h1>
+            <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
+              Start tracking ₱1 to ₱365 and reach ₱66,795.
+            </p>
+
+            <form onSubmit={handleSignUp} className="mt-8 space-y-5">
+              {/* Email */}
+              <div>
+                <label
+                  htmlFor="signup-email"
+                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                >
+                  Email
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                    <MailIcon />
+                  </span>
+                  <input
+                    id="signup-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label
+                  htmlFor="signup-password"
+                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                    <LockIcon />
+                  </span>
+                  <input
+                    id="signup-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    placeholder="Create a password (min. 6 chars)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                  >
+                    <EyeIcon open={showPassword} />
+                  </button>
+                </div>
+
+                {password.length > 0 && (
+                  <div className="mt-2.5">
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {[1, 2, 3, 4].map((level) => (
+                        <div
+                          key={level}
+                          className={`h-1 rounded-full transition-colors ${
+                            passwordStrength.score >= level
+                              ? passwordStrength.color
+                              : 'bg-[#E5DFF5] dark:bg-white/10'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-[12px] font-medium text-[#7A7194] dark:text-[#9A90B8]">
+                      Password strength:{' '}
+                      <span className="text-[#1C1532] dark:text-white">
+                        {passwordStrength.label}
+                      </span>
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Confirm Password */}
+              <div>
+                <label
+                  htmlFor="signup-confirm-password"
+                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                >
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                    <ShieldCheckIcon />
+                  </span>
+                  <input
+                    id="signup-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    placeholder="Re-enter your password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className={`auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96] ${
+                      passwordsMismatch
+                        ? '!border-red-400/80'
+                        : passwordsMatch
+                          ? '!border-emerald-400/70'
+                          : ''
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={
+                      showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
+                    }
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                  >
+                    <EyeIcon open={showConfirmPassword} />
+                  </button>
+                </div>
+                {passwordsMismatch && (
+                  <p className="mt-1.5 text-[12px] font-medium text-red-500 dark:text-red-300">
+                    Passwords do not match
+                  </p>
+                )}
+                {passwordsMatch && (
+                  <p className="mt-1.5 text-[12px] font-medium text-emerald-600 dark:text-emerald-300">
+                    Passwords match
+                  </p>
+                )}
+              </div>
+
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+                >
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading || passwordsMismatch}
+                className="cta-btn mt-2 flex h-[50px] w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-bold text-white disabled:opacity-60 sm:h-[52px]"
+              >
+                {loading ? <Spinner /> : <UserPlusIcon />}
+                <span>{loading ? 'Creating account...' : 'Create Account'}</span>
+              </button>
+            </form>
+
+            <p className="mt-7 text-center text-[13px] text-[#70678A] dark:text-[#A89EC4]">
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => switchView('signin')}
+                className="font-semibold text-[#7C3AED] hover:underline dark:text-[#A78BFA]"
+              >
+                Login
+              </button>
+            </p>
+          </section>
+        )}
+
+        {/* EMAIL CONFIRMATION SENT VIEW */}
+        {view === 'verify' && (
+          <div className="hero-card w-full rounded-[24px] p-7 text-center">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-b from-[#8E54F8]/20 to-[#7C3AED]/20 text-[#7C3AED] ring-1 ring-[#8B5CF6]/30 dark:text-[#C4B5FD]">
+              <MailIcon className="h-7 w-7" />
+            </div>
+
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#1C1532] dark:text-white">
+              Check your email
+            </h1>
+            <p className="mt-2.5 text-[14px] leading-relaxed text-[#70678A] dark:text-[#A89EC4]">
+              We sent a confirmation link to{' '}
+              <span className="font-semibold text-[#1C1532] dark:text-white">{email}</span>. Click
+              the link in your inbox to activate your account.
+            </p>
+
+            {error && (
+              <p
+                role="alert"
+                className="mt-4 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+              >
+                {error}
+              </p>
+            )}
+
+            {message && (
+              <p
+                role="status"
+                className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[13px] font-medium text-emerald-700 dark:text-emerald-300"
+              >
+                {message}
+              </p>
+            )}
+
+            <div className="mt-6 space-y-3">
+              <button
+                type="button"
+                onClick={() => switchView('signin')}
+                className="cta-btn flex h-[48px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-bold text-white"
+              >
+                <LoginArrowIcon />
+                <span>Back to Login</span>
+              </button>
+              <button
+                type="button"
+                disabled={resending || resendCooldown > 0}
+                onClick={() => handleResendConfirmation(email.trim())}
+                className="stat-box h-[46px] w-full rounded-xl text-[13px] font-semibold text-[#4C3F6B] transition-colors hover:border-[#8B5CF6]/40 disabled:opacity-50 dark:text-[#DDD6FE]"
+              >
+                {resending
+                  ? 'Resending...'
+                  : resendCooldown > 0
+                    ? `Resend email in ${resendCooldown}s`
+                    : 'Resend confirmation email'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* FORGOT PASSWORD VIEW */}
+        {view === 'forgot' && (
+          <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#1C1532] sm:text-[32px] dark:text-white">
+              Reset Password
+            </h1>
+            <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
+              Enter your email and we&apos;ll send you a reset link.
+            </p>
+
+            <form onSubmit={handleForgotPassword} className="mt-8 space-y-5">
+              <div>
+                <label
+                  htmlFor="forgot-email"
+                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                >
+                  Email
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                    <MailIcon />
+                  </span>
+                  <input
+                    id="forgot-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                  />
+                </div>
+              </div>
+
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+                >
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="cta-btn flex h-[50px] w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-bold text-white disabled:opacity-60 sm:h-[52px]"
+              >
+                {loading ? <Spinner /> : <SendIcon />}
+                <span>{loading ? 'Sending link...' : 'Send Reset Link'}</span>
+              </button>
+            </form>
+
+            <p className="mt-7 text-center text-[13px] text-[#70678A] dark:text-[#A89EC4]">
+              Remembered your password?{' '}
+              <button
+                type="button"
+                onClick={() => switchView('signin')}
+                className="font-semibold text-[#7C3AED] hover:underline dark:text-[#A78BFA]"
+              >
+                Back to Login
+              </button>
+            </p>
+          </section>
+        )}
+
+        {/* RESET LINK SENT VIEW */}
+        {view === 'reset-sent' && (
+          <div className="hero-card w-full rounded-[24px] p-7 text-center">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-b from-[#8E54F8]/20 to-[#7C3AED]/20 text-[#7C3AED] ring-1 ring-[#8B5CF6]/30 dark:text-[#C4B5FD]">
+              <SendIcon className="h-6 w-6" />
+            </div>
+
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#1C1532] dark:text-white">
+              Reset link sent
+            </h1>
+            <p className="mt-2.5 text-[14px] leading-relaxed text-[#70678A] dark:text-[#A89EC4]">
+              If an account exists for{' '}
+              <span className="font-semibold text-[#1C1532] dark:text-white">{email}</span>, we sent
+              instructions to reset your password.
+            </p>
+
+            {error && (
+              <p
+                role="alert"
+                className="mt-4 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+              >
+                {error}
+              </p>
+            )}
+
+            {message && (
+              <p
+                role="status"
+                className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[13px] font-medium text-emerald-700 dark:text-emerald-300"
+              >
+                {message}
+              </p>
+            )}
+
+            <div className="mt-6 space-y-3">
+              <button
+                type="button"
+                onClick={() => switchView('signin')}
+                className="cta-btn flex h-[48px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-bold text-white"
+              >
+                <LoginArrowIcon />
+                <span>Back to Login</span>
+              </button>
+              <button
+                type="button"
+                disabled={resending || resendCooldown > 0}
+                onClick={handleResendReset}
+                className="stat-box h-[46px] w-full rounded-xl text-[13px] font-semibold text-[#4C3F6B] transition-colors hover:border-[#8B5CF6]/40 disabled:opacity-50 dark:text-[#DDD6FE]"
+              >
+                {resending
+                  ? 'Resending...'
+                  : resendCooldown > 0
+                    ? `Resend link in ${resendCooldown}s`
+                    : 'Resend reset email'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* PASSWORD RECOVERY VIEW */}
+        {view === 'recovery' && (
+          <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#1C1532] sm:text-[32px] dark:text-white">
+              New Password
+            </h1>
+            <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
+              Choose a strong new password for your account.
+            </p>
+
+            <form onSubmit={handleUpdatePassword} className="mt-8 space-y-5">
+              <div>
+                <label
+                  htmlFor="recovery-password"
+                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                >
+                  New Password
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                    <LockIcon />
+                  </span>
+                  <input
+                    id="recovery-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    placeholder="Enter new password (min. 6 chars)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                  >
+                    <EyeIcon open={showPassword} />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="recovery-confirm-password"
+                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                >
+                  Confirm New Password
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                    <ShieldCheckIcon />
+                  </span>
+                  <input
+                    id="recovery-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    placeholder="Re-enter new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className={`auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96] ${
+                      passwordsMismatch
+                        ? '!border-red-400/80'
+                        : passwordsMatch
+                          ? '!border-emerald-400/70'
+                          : ''
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={
+                      showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
+                    }
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                  >
+                    <EyeIcon open={showConfirmPassword} />
+                  </button>
+                </div>
+                {passwordsMismatch && (
+                  <p className="mt-1.5 text-[12px] font-medium text-red-500 dark:text-red-300">
+                    Passwords do not match
+                  </p>
+                )}
+              </div>
+
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+                >
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading || passwordsMismatch}
+                className="cta-btn flex h-[50px] w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-bold text-white disabled:opacity-60 sm:h-[52px]"
+              >
+                {loading ? <Spinner /> : <ShieldCheckIcon />}
+                <span>{loading ? 'Updating password...' : 'Update Password'}</span>
+              </button>
+            </form>
+          </section>
+        )}
+      </main>
     </div>
   )
 }

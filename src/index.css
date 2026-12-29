@@ -77,6 +77,34 @@ button:disabled {
   border: 1px solid rgba(167, 139, 250, 0.15);
 }
 
+.auth-input {
+  background: #f8f6fe;
+  border: 1px solid #e2daf5;
+  color: #1c1532;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.auth-input:hover {
+  border-color: #c9baf0;
+}
+.auth-input:focus {
+  border-color: #8b5cf6;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+}
+.dark .auth-input {
+  background: rgba(24, 19, 38, 0.9);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  color: #f7f5ff;
+}
+.dark .auth-input:hover {
+  border-color: rgba(167, 139, 250, 0.36);
+}
+.dark .auth-input:focus {
+  border-color: #a78bfa;
+  background: rgba(30, 23, 48, 0.98);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.24);
+}
+
 .theme-btn {
   background: #f3effd;
   border: 1px solid rgba(139, 92, 246, 0.15);
@@ -190,4 +218,88 @@ button:disabled {
 }
 .cta-btn:active {
   transform: scale(0.98);
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(139, 92, 246, 0.08) 25%,
+    rgba(139, 92, 246, 0.18) 50%,
+    rgba(139, 92, 246, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.5s ease-in-out infinite;
+}
+
+.dark .skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(167, 139, 250, 0.08) 25%,
+    rgba(167, 139, 250, 0.2) 50%,
+    rgba(167, 139, 250, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.5s ease-in-out infinite;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--confetti-drift, 0px), 108vh, 0) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  position: fixed;
+  top: 0;
+  animation: confettiFall var(--confetti-duration, 3.2s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes toastPopIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, 2px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes toastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-pop {
+  animation: toastPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast-timer {
+  transform-origin: left center;
+  animation: toastProgress 3s linear forwards;
 }

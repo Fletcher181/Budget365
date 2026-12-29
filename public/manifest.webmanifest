@@ -1,0 +1,17 @@
+{
+  "name": "365 Peso Challenge",
+  "short_name": "Budget365",
+  "description": "Track your 365-day peso savings challenge from ₱1 to ₱365 and reach your ₱66,795 goal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0814",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
