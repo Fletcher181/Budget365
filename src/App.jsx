@@ -742,7 +742,7 @@ export default function App() {
 
   return (
     <div className="app-bg min-h-screen text-[#1C1532] dark:text-[#F7F5FF]">
-      <div className="mx-auto max-w-[430px] px-5 pt-6 pb-28 sm:max-w-[680px] sm:px-6 md:max-w-[820px] lg:max-w-[1120px] lg:px-8 lg:pb-12">
+      <div className="mx-auto w-full max-w-[540px] px-4 pt-5 pb-28 sm:max-w-[680px] sm:px-6 sm:pt-6 md:max-w-[820px] lg:max-w-[1120px] lg:px-8 lg:pb-12">
         {/* Responsive Header */}
         <header className="mb-6 flex h-10 items-center justify-between gap-2 sm:relative sm:justify-center lg:mb-8">
           <button
@@ -772,7 +772,7 @@ export default function App() {
         </header>
 
         {/* Responsive Content: Stacked on Mobile/Tablet, Sticky Sidebar + Grid on Desktop */}
-        <div className="lg:grid lg:grid-cols-[340px_1fr] lg:items-start lg:gap-8">
+        <div className="lg:grid lg:grid-cols-[330px_1fr] lg:items-start lg:gap-8 xl:grid-cols-[350px_1fr]">
           {/* Hero Summary Card + Desktop CTA */}
           <aside className="mb-5 lg:sticky lg:top-8 lg:mb-0">
             {boxesLoading ? (
@@ -986,31 +986,32 @@ export default function App() {
               </div>
             </div>
 
-            {/* Choose a Month Pill Bar */}
-            <div className="mb-5">
-              <p className="mb-2.5 flex items-center gap-1.5 text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]">
-                <CalendarIcon className="accent-text h-3.5 w-3.5" />
-                <span>Choose a month</span>
-              </p>
-              <div
-                role="tablist"
-                aria-label="Choose a month"
-                className="flex flex-wrap gap-1.5 sm:gap-2"
-              >
+            {/* Choose a Month Selector (Symmetric Grid: 4x3 Mobile, 6x2 Tablet/Desktop) */}
+            <div className="mb-6">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]">
+                  <CalendarIcon className="accent-text h-3.5 w-3.5" />
+                  <span>Choose a month</span>
+                </p>
                 <button
                   type="button"
-                  role="tab"
                   disabled={boxesLoading}
-                  aria-selected={selectedMonth === 'all'}
+                  aria-pressed={selectedMonth === 'all'}
                   onClick={() => setSelectedMonth('all')}
-                  className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all disabled:opacity-50 ${
+                  className={`rounded-full px-3.5 py-1 text-[12px] font-semibold transition-all disabled:opacity-50 ${
                     selectedMonth === 'all'
                       ? 'accent-pill-active'
                       : 'stat-box text-[#5D527C] hover:border-[var(--accent-soft)] hover:text-[#1C1532] dark:text-[#B8AFD1] dark:hover:text-white'
                   }`}
                 >
-                  All
+                  All Months
                 </button>
+              </div>
+              <div
+                role="tablist"
+                aria-label="Choose a month"
+                className="grid grid-cols-4 gap-2 sm:grid-cols-6"
+              >
                 {monthSummaries.map((month) => {
                   const active = selectedMonth === month.id
                   return (
@@ -1021,7 +1022,7 @@ export default function App() {
                       disabled={boxesLoading}
                       aria-selected={active}
                       onClick={() => setSelectedMonth(month.id)}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all disabled:opacity-50 ${
+                      className={`inline-flex h-9 w-full items-center justify-center gap-1 rounded-xl text-[12px] font-semibold transition-all disabled:opacity-50 ${
                         active
                           ? 'accent-pill-active'
                           : month.isComplete
@@ -1051,12 +1052,12 @@ export default function App() {
                   <div className="progress-track mb-3.5 h-[5px] w-full overflow-hidden rounded-full">
                     <div className="skeleton h-full w-full rounded-full" />
                   </div>
-                  <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7 lg:grid-cols-7 xl:grid-cols-8">
+                  <div className="grid grid-cols-5 gap-2 sm:grid-cols-7 sm:gap-2.5">
                     {SKELETON_TILES.map((idx) => (
                       <div
                         key={idx}
                         style={{ animationDelay: `${(idx % 7) * 60}ms` }}
-                        className="skeleton h-[56px] rounded-[14px] border border-[var(--accent-soft)]/10 sm:h-[60px]"
+                        className="skeleton h-[54px] rounded-[14px] border border-[var(--accent-soft)]/10 sm:h-[60px]"
                       />
                     ))}
                   </div>
@@ -1124,7 +1125,7 @@ export default function App() {
                       />
                     </div>
 
-                    <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7 lg:grid-cols-7 xl:grid-cols-8">
+                    <div className="grid grid-cols-5 gap-2 sm:grid-cols-7 sm:gap-2.5">
                       {month.visibleBoxes.map((amount) => {
                         const isSaved = savedSet.has(amount)
                         const isHighlighted = highlightedBox === amount
@@ -1142,7 +1143,7 @@ export default function App() {
                             aria-pressed={isSaved}
                             aria-label={`₱${amount} ${isSaved ? 'saved' : 'unsaved'}`}
                             onClick={() => requestToggleBox(amount)}
-                            className={`peso-tile flex h-[56px] flex-col items-center justify-center rounded-[14px] text-[12px] font-semibold tabular-nums select-none sm:h-[60px] ${
+                            className={`peso-tile flex h-[54px] flex-col items-center justify-center rounded-[14px] text-[12px] font-semibold tabular-nums select-none sm:h-[60px] ${
                               isSaved ? 'peso-tile-saved' : 'peso-tile-unsaved'
                             } ${isHighlighted ? 'peso-tile-highlight' : ''}`}
                           >
@@ -1175,7 +1176,7 @@ export default function App() {
 
       {/* Fixed Bottom CTA on Mobile & Tablet */}
       <div className="bottom-fade pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-6 pt-8 lg:hidden">
-        <div className="mx-auto max-w-[430px] px-5 sm:max-w-[680px] sm:px-6 md:max-w-[820px]">
+        <div className="mx-auto w-full max-w-[540px] px-4 sm:max-w-[680px] sm:px-6 md:max-w-[820px]">
           <button
             type="button"
             disabled={boxesLoading}
