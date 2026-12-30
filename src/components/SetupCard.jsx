@@ -3,17 +3,24 @@ import ThemeToggle from './ThemeToggle'
 export default function SetupCard({ configError, darkMode, onToggleTheme }) {
   return (
     <div className="app-bg flex min-h-screen flex-col text-[#1C1532] dark:text-[#F7F5FF]">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-6 sm:px-8">
-        <div className="flex items-center gap-2.5">
-          <div className="accent-gradient flex h-9 w-9 items-center justify-center rounded-xl text-base font-extrabold text-white">
-            ₱
+      <nav aria-label="Main navigation" className="navbar-glass sticky top-0 z-30 w-full">
+        <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <span className="accent-gradient flex h-9 w-9 items-center justify-center rounded-xl text-[15px] font-extrabold text-white">
+              ₱
+            </span>
+            <span>
+              <span className="block text-[15px] font-bold leading-tight tracking-tight text-[#1C1532] sm:text-[16px] dark:text-white">
+                Budget365
+              </span>
+              <span className="hidden text-[11px] font-medium leading-tight text-[#70678A] sm:block dark:text-[#A89EC4]">
+                365 Peso Challenge
+              </span>
+            </span>
           </div>
-          <span className="text-[15px] font-semibold tracking-tight sm:text-base">
-            365 Peso Challenge
-          </span>
+          <ThemeToggle darkMode={darkMode} onToggle={onToggleTheme} />
         </div>
-        <ThemeToggle darkMode={darkMode} onToggle={onToggleTheme} />
-      </header>
+      </nav>
 
       <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-5 py-10">
         <section className="hero-card rounded-[24px] p-6 sm:p-7">

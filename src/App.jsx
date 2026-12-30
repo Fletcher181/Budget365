@@ -8,7 +8,6 @@ import {
   resolveSessionAccent,
 } from './lib/themes'
 import Auth from './components/Auth'
-import ColorPicker from './components/ColorPicker'
 import {
   CalendarIcon,
   CheckCircleIcon,
@@ -23,8 +22,8 @@ import {
   UndoIcon,
   WalletIcon,
 } from './components/Icons'
+import Navbar from './components/Navbar'
 import SetupCard from './components/SetupCard'
-import ThemeToggle from './components/ThemeToggle'
 
 const TOTAL_DAYS = 365
 const GOAL_AMOUNT = (TOTAL_DAYS * (TOTAL_DAYS + 1)) / 2 // 66,795
@@ -742,39 +741,25 @@ export default function App() {
 
   return (
     <div className="app-bg min-h-screen text-[#1C1532] dark:text-[#F7F5FF]">
-      <div className="mx-auto w-full max-w-[540px] px-4 pt-5 pb-28 sm:max-w-[680px] sm:px-6 sm:pt-6 md:max-w-[820px] lg:max-w-[1120px] lg:px-8 lg:pb-12">
-        {/* Responsive Header */}
-        <header className="mb-6 flex h-10 items-center justify-between gap-2 sm:relative sm:justify-center lg:mb-8">
-          <button
-            type="button"
-            onClick={() => setConfirmSignOut(true)}
-            aria-label="Logout"
-            title="Logout"
-            className="theme-btn flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-2.5 sm:absolute sm:left-0 sm:px-3.5"
-          >
-            <LogoutIcon />
-            <span className="hidden text-xs font-semibold sm:inline">Logout</span>
-          </button>
+      {/* Sticky Minimal Glass Navbar */}
+      <Navbar
+        email={session?.user?.email ?? ''}
+        totalSaved={animatedTotalSaved}
+        pct={animatedPct}
+        daysDone={animatedDaysDone}
+        loading={boxesLoading}
+        darkMode={darkMode}
+        onToggleTheme={toggleTheme}
+        accent={accent}
+        onChangeAccent={handleChangeAccent}
+        onRequestLogout={() => setConfirmSignOut(true)}
+      />
 
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-            <span className="accent-gradient flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold text-white sm:h-7 sm:w-7 sm:text-xs">
-              ₱
-            </span>
-            <h1 className="truncate text-[15px] font-semibold tracking-tight sm:text-[19px]">
-              365 Peso Challenge
-            </h1>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:absolute sm:right-0 sm:gap-2">
-            <ColorPicker accent={accent} onChange={handleChangeAccent} />
-            <ThemeToggle darkMode={darkMode} onToggle={toggleTheme} />
-          </div>
-        </header>
-
+      <div className="mx-auto w-full max-w-[540px] px-4 pt-6 pb-28 sm:max-w-[680px] sm:px-6 sm:pt-7 md:max-w-[820px] lg:max-w-[1120px] lg:px-8 lg:pt-8 lg:pb-12">
         {/* Responsive Content: Stacked on Mobile/Tablet, Sticky Sidebar + Grid on Desktop */}
         <div className="lg:grid lg:grid-cols-[330px_1fr] lg:items-start lg:gap-8 xl:grid-cols-[350px_1fr]">
           {/* Hero Summary Card + Desktop CTA */}
-          <aside className="mb-5 lg:sticky lg:top-8 lg:mb-0">
+          <aside className="mb-5 lg:sticky lg:top-24 lg:mb-0">
             {boxesLoading ? (
               <section
                 aria-label="Loading savings summary"
@@ -1520,7 +1505,7 @@ export default function App() {
           role="status"
           aria-live="polite"
           onClick={() => setToast(null)}
-          className={`toast-pop fixed left-1/2 top-5 z-50 w-[min(calc(100vw-2rem),340px)] overflow-hidden rounded-2xl border px-4 py-3 text-left backdrop-blur-xl ${
+          className={`toast-pop fixed left-1/2 top-20 z-50 w-[min(calc(100vw-2rem),340px)] overflow-hidden rounded-2xl border px-4 py-3 text-left backdrop-blur-xl ${
             toast.type === 'saved'
               ? 'toast-saved-card text-white'
               : toast.type === 'removed'
