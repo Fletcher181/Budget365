@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isSupabaseConfigured, supabase, supabaseConfigError } from './lib/supabase'
+import {
+  applyAccentTheme,
+  DEFAULT_ACCENT,
+  getInitialAccent,
+  normalizeAccent,
+  resolveSessionAccent,
+} from './lib/themes'
 import Auth from './components/Auth'
+import ColorPicker from './components/ColorPicker'
 import {
   CalendarIcon,
   CheckCircleIcon,
@@ -21,7 +29,35 @@ import ThemeToggle from './components/ThemeToggle'
 const TOTAL_DAYS = 365
 const GOAL_AMOUNT = (TOTAL_DAYS * (TOTAL_DAYS + 1)) / 2 // 66,795
 const ALL_BOXES = Array.from({ length: TOTAL_DAYS }, (_, i) => i + 1)
-const SKELETON_TILES = Array.from({ length: 40 }, (_, i) => i)
+const SKELETON_TILES = Array.from({ length: 35 }, (_, i) => i)
+
+const MONTH_DEFS = [
+  { id: 'jan', short: 'Jan', name: 'January', days: 31 },
+  { id: 'feb', short: 'Feb', name: 'February', days: 28 },
+  { id: 'mar', short: 'Mar', name: 'March', days: 31 },
+  { id: 'apr', short: 'Apr', name: 'April', days: 30 },
+  { id: 'may', short: 'May', name: 'May', days: 31 },
+  { id: 'jun', short: 'Jun', name: 'June', days: 30 },
+  { id: 'jul', short: 'Jul', name: 'July', days: 31 },
+  { id: 'aug', short: 'Aug', name: 'August', days: 31 },
+  { id: 'sep', short: 'Sep', name: 'September', days: 30 },
+  { id: 'oct', short: 'Oct', name: 'October', days: 31 },
+  { id: 'nov', short: 'Nov', name: 'November', days: 30 },
+  { id: 'dec', short: 'Dec', name: 'December', days: 31 },
+]
+
+const MONTHS = MONTH_DEFS.reduce((acc, m) => {
+  const start = acc.length === 0 ? 1 : acc[acc.length - 1].end + 1
+  const end = start + m.days - 1
+  const boxes = Array.from({ length: m.days }, (_, i) => start + i)
+  const totalAmount = ((start + end) * m.days) / 2
+  acc.push({ ...m, start, end, boxes, totalAmount })
+  return acc
+}, [])
+
+function getMonthForAmount(amount) {
+  return MONTHS.find((m) => amount >= m.start && amount <= m.end) ?? null
+}
 
 const FILTER_MODES = [
   { id: 'all', label: 'All' },
@@ -122,6 +158,7 @@ export default function App() {
   const [savedSet, setSavedSet] = useState(() => new Set())
   const [loadedUserId, setLoadedUserId] = useState(null)
   const [darkMode, setDarkMode] = useState(getInitialDarkMode)
+  const [accent, setAccent] = useState(getInitialAccent)
   const [randomModalOpen, setRandomModalOpen] = useState(false)
   const [randomRange, setRandomRange] = useState('any')
   const [randomPick, setRandomPick] = useState(null)
@@ -132,6 +169,7 @@ export default function App() {
   const [signingOut, setSigningOut] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [filterMode, setFilterMode] = useState('all')
+  const [selectedMonth, setSelectedMonth] = useState('all')
   const [milestone, setMilestone] = useState(null)
   const [highlightedBox, setHighlightedBox] = useState(null)
   const [toast, setToast] = useState(null)
@@ -181,6 +219,12 @@ export default function App() {
     }
   }, [darkMode])
 
+  // Apply Accent Theme color scoped to current user (resets to default when logged out)
+  useEffect(() => {
+    if (authLoading) return
+    applyAccentTheme(accent, session?.user?.id ?? null)
+  }, [accent, authLoading, session?.user?.id])
+
   // Listen to Supabase Auth session
   useEffect(() => {
     if (!supabase) return
@@ -194,11 +238,14 @@ export default function App() {
         if (error) {
           showToast('Could not verify session.')
         }
-        setSession(data?.session ?? null)
+        const initialSession = data?.session ?? null
+        setSession(initialSession)
+        setAccent(resolveSessionAccent(initialSession))
         setAuthLoading(false)
       })
       .catch(() => {
         if (!active) return
+        setAccent(DEFAULT_ACCENT)
         setAuthLoading(false)
       })
 
@@ -211,6 +258,9 @@ export default function App() {
         setIsPasswordRecovery(false)
         setSavedSet(new Set())
         setLoadedUserId(null)
+        setAccent(DEFAULT_ACCENT)
+      } else {
+        setAccent(resolveSessionAccent(nextSession))
       }
     })
 
@@ -316,6 +366,10 @@ export default function App() {
     const wasSaved = savedSet.has(amount)
     const prevTotal = stats.totalSaved
     const prevDays = stats.daysDone
+    const targetMonth = getMonthForAmount(amount)
+    const prevMonthDone = targetMonth
+      ? targetMonth.boxes.reduce((count, n) => count + (savedSet.has(n) ? 1 : 0), 0)
+      : 0
     pendingBoxesRef.current.add(amount)
 
     // Optimistic UI update
@@ -366,21 +420,43 @@ export default function App() {
           const nextTotal = prevTotal + amount
           const nextPct = (nextTotal / GOAL_AMOUNT) * 100
           const nextDays = prevDays + 1
+          const nextMonthDone = prevMonthDone + 1
+          const completedMonth =
+            targetMonth && prevMonthDone < targetMonth.days && nextMonthDone === targetMonth.days
 
-          const crossed =
-            nextDays === TOTAL_DAYS && prevDays < TOTAL_DAYS
-              ? MILESTONES[0]
-              : MILESTONES.find((m) => m.pct < 100 && prevPct < m.pct && nextPct >= m.pct)
-
-          if (crossed) {
-            setMilestone({ ...crossed, totalSaved: nextTotal, daysDone: nextDays })
-          } else {
-            showToast({
-              type: 'saved',
-              amount: formatPeso(amount),
-              title: 'Saved!',
-              badge: `${nextDays}/365`,
+          if (nextDays === TOTAL_DAYS && prevDays < TOTAL_DAYS) {
+            setMilestone({
+              badge: MILESTONES[0].badge,
+              title: MILESTONES[0].title,
+              amount: nextTotal,
+              subtext: `${nextDays} of 365 days saved`,
             })
+          } else if (completedMonth) {
+            setMilestone({
+              badge: `${targetMonth.name} Complete`,
+              title: 'Congratulations!',
+              amount: targetMonth.totalAmount,
+              subtext: `${targetMonth.days} of ${targetMonth.days} days completed`,
+            })
+          } else {
+            const crossed = MILESTONES.find(
+              (m) => m.pct < 100 && prevPct < m.pct && nextPct >= m.pct,
+            )
+            if (crossed) {
+              setMilestone({
+                badge: crossed.badge,
+                title: crossed.title,
+                amount: nextTotal,
+                subtext: `${nextDays} of 365 days saved`,
+              })
+            } else {
+              showToast({
+                type: 'saved',
+                amount: formatPeso(amount),
+                title: 'Saved!',
+                badge: `${nextDays}/365`,
+              })
+            }
           }
         }
       }
@@ -406,23 +482,53 @@ export default function App() {
   }
 
   const trimmedQuery = searchQuery.trim()
-  const visibleBoxes = useMemo(() => {
-    let list = ALL_BOXES
-    if (filterMode === 'saved') {
-      list = list.filter((n) => savedSet.has(n))
-    } else if (filterMode === 'unsaved') {
-      list = list.filter((n) => !savedSet.has(n))
-    }
 
-    if (!trimmedQuery) return list
+  const monthSummaries = useMemo(() => {
+    return MONTHS.map((month) => {
+      let savedCount = 0
+      for (const n of month.boxes) {
+        if (savedSet.has(n)) savedCount += 1
+      }
+      return {
+        ...month,
+        savedCount,
+        isComplete: savedCount === month.days,
+        pct: (savedCount / month.days) * 100,
+      }
+    })
+  }, [savedSet])
 
+  const visibleMonthSections = useMemo(() => {
     const exact = Number(trimmedQuery)
-    const matches = list.filter((n) => String(n).includes(trimmedQuery))
-    if (Number.isInteger(exact) && exact >= 1 && exact <= TOTAL_DAYS) {
-      matches.sort((a, b) => (a === exact ? -1 : b === exact ? 1 : a - b))
-    }
-    return matches
-  }, [trimmedQuery, filterMode, savedSet])
+    const hasExact =
+      trimmedQuery.length > 0 && Number.isInteger(exact) && exact >= 1 && exact <= TOTAL_DAYS
+
+    return monthSummaries
+      .filter((month) => selectedMonth === 'all' || month.id === selectedMonth)
+      .map((month) => {
+        let boxes = month.boxes
+        if (filterMode === 'saved') {
+          boxes = boxes.filter((n) => savedSet.has(n))
+        } else if (filterMode === 'unsaved') {
+          boxes = boxes.filter((n) => !savedSet.has(n))
+        }
+
+        if (trimmedQuery) {
+          boxes = boxes.filter((n) => String(n).includes(trimmedQuery))
+          if (hasExact) {
+            boxes = [...boxes].sort((a, b) => (a === exact ? -1 : b === exact ? 1 : a - b))
+          }
+        }
+
+        return { ...month, visibleBoxes: boxes }
+      })
+      .filter((month) => month.visibleBoxes.length > 0)
+  }, [monthSummaries, selectedMonth, filterMode, trimmedQuery, savedSet])
+
+  const visibleBoxes = useMemo(
+    () => visibleMonthSections.flatMap((section) => section.visibleBoxes),
+    [visibleMonthSections],
+  )
 
   function handleSearchSubmit(e) {
     e.preventDefault()
@@ -541,6 +647,10 @@ export default function App() {
     setRandomPick(null)
     if (searchQuery) setSearchQuery('')
     if (filterMode === 'unsaved') setFilterMode('all')
+    const targetMonth = getMonthForAmount(targetAmount)
+    if (selectedMonth !== 'all' && targetMonth && targetMonth.id !== selectedMonth) {
+      setSelectedMonth(targetMonth.id)
+    }
     toggleBox(targetAmount)
 
     // Scroll smoothly to the saved box and pulse highlight it
@@ -558,6 +668,23 @@ export default function App() {
       setHighlightedBox(null)
       highlightTimerRef.current = null
     }, 1800)
+  }
+
+  async function handleChangeAccent(nextAccent) {
+    const safeAccent = normalizeAccent(nextAccent)
+    const prevAccent = accent
+    setAccent(safeAccent)
+
+    if (!supabase || !session) return
+
+    const { error } = await supabase.auth.updateUser({
+      data: { accent_theme: safeAccent },
+    })
+
+    if (error) {
+      setAccent(prevAccent)
+      showToast({ type: 'error', title: 'Could not save theme color.' })
+    }
   }
 
   async function handleSignOut() {
@@ -586,8 +713,8 @@ export default function App() {
     return (
       <div className="app-bg flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-[#1C1532] dark:text-[#F7F5FF]">
         <div className="relative flex h-14 w-14 items-center justify-center">
-          <div className="absolute inset-0 animate-spin rounded-2xl border-2 border-[#8B5CF6]/20 border-t-[#8E54F8]" />
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-lg font-extrabold text-white shadow-lg shadow-purple-600/30">
+          <div className="absolute inset-0 animate-spin rounded-2xl border-2 border-[var(--accent-soft)]/25 border-t-[var(--accent-from)]" />
+          <div className="accent-gradient flex h-10 w-10 items-center justify-center rounded-xl text-lg font-extrabold text-white">
             ₱
           </div>
         </div>
@@ -617,28 +744,31 @@ export default function App() {
     <div className="app-bg min-h-screen text-[#1C1532] dark:text-[#F7F5FF]">
       <div className="mx-auto max-w-[430px] px-5 pt-6 pb-28 sm:max-w-[680px] sm:px-6 md:max-w-[820px] lg:max-w-[1120px] lg:px-8 lg:pb-12">
         {/* Responsive Header */}
-        <header className="relative mb-6 flex h-10 items-center justify-center lg:mb-8">
+        <header className="mb-6 flex h-10 items-center justify-between gap-2 sm:relative sm:justify-center lg:mb-8">
           <button
             type="button"
             onClick={() => setConfirmSignOut(true)}
             aria-label="Logout"
             title="Logout"
-            className="theme-btn absolute left-0 flex h-9 items-center justify-center gap-2 rounded-full px-2.5 sm:px-3.5"
+            className="theme-btn flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-2.5 sm:absolute sm:left-0 sm:px-3.5"
           >
             <LogoutIcon />
             <span className="hidden text-xs font-semibold sm:inline">Logout</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-xs font-extrabold text-white shadow-sm shadow-purple-600/30">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <span className="accent-gradient flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold text-white sm:h-7 sm:w-7 sm:text-xs">
               ₱
             </span>
-            <h1 className="text-[17px] font-semibold tracking-tight sm:text-[19px]">
+            <h1 className="truncate text-[15px] font-semibold tracking-tight sm:text-[19px]">
               365 Peso Challenge
             </h1>
           </div>
 
-          <ThemeToggle darkMode={darkMode} onToggle={toggleTheme} className="absolute right-0" />
+          <div className="flex shrink-0 items-center gap-1.5 sm:absolute sm:right-0 sm:gap-2">
+            <ColorPicker accent={accent} onChange={handleChangeAccent} />
+            <ThemeToggle darkMode={darkMode} onToggle={toggleTheme} />
+          </div>
         </header>
 
         {/* Responsive Content: Stacked on Mobile/Tablet, Sticky Sidebar + Grid on Desktop */}
@@ -652,7 +782,7 @@ export default function App() {
                 className="hero-card rounded-[24px] p-5 sm:p-6"
               >
                 <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#70678A] dark:text-[#A89EC4]">
-                  <WalletIcon className="h-4 w-4 text-[#7C3AED] dark:text-[#A78BFA]" />
+                  <WalletIcon className="accent-text h-4 w-4" />
                   <span>Total Saved</span>
                 </p>
                 <div className="skeleton mt-2 h-[42px] w-44 rounded-xl" />
@@ -668,14 +798,14 @@ export default function App() {
                   <div className="stat-box rounded-2xl px-3 py-3 text-center">
                     <div className="skeleton mx-auto h-5 w-20 rounded-lg" />
                     <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
-                      <TargetIcon className="h-3 w-3 text-[#7C3AED] dark:text-[#A78BFA]" />
+                      <TargetIcon className="accent-text h-3 w-3" />
                       <span>Remaining</span>
                     </p>
                   </div>
                   <div className="stat-box rounded-2xl px-3 py-3 text-center">
                     <div className="skeleton mx-auto h-5 w-12 rounded-lg" />
                     <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
-                      <CalendarIcon className="h-3 w-3 text-[#7C3AED] dark:text-[#A78BFA]" />
+                      <CalendarIcon className="accent-text h-3 w-3" />
                       <span>days left</span>
                     </p>
                   </div>
@@ -684,7 +814,7 @@ export default function App() {
             ) : (
               <section className="hero-card rounded-[24px] p-5 sm:p-6">
                 <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#70678A] dark:text-[#A89EC4]">
-                  <WalletIcon className="h-4 w-4 text-[#7C3AED] dark:text-[#A78BFA]" />
+                  <WalletIcon className="accent-text h-4 w-4" />
                   <span>Total Saved</span>
                 </p>
                 <div className="mt-1 text-[38px] font-extrabold leading-tight tracking-tight text-[#1C1532] tabular-nums dark:text-white">
@@ -709,7 +839,7 @@ export default function App() {
                 </div>
 
                 <p className="mt-2.5 text-[12px] font-medium text-[#7A7194] tabular-nums dark:text-[#9B91BA]">
-                  <span className="font-semibold text-[#7C3AED] dark:text-[#A78BFA]">
+                  <span className="accent-text font-semibold">
                     {animatedPct.toFixed(1)}%
                   </span>
                   <span className="mx-1">•</span>
@@ -722,7 +852,7 @@ export default function App() {
                       {formatPeso(animatedRemaining)}
                     </p>
                     <p className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
-                      <TargetIcon className="h-3 w-3 text-[#7C3AED] dark:text-[#A78BFA]" />
+                      <TargetIcon className="accent-text h-3 w-3" />
                       <span>Remaining</span>
                     </p>
                   </div>
@@ -731,7 +861,7 @@ export default function App() {
                       {animatedDaysLeft}
                     </p>
                     <p className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
-                      <CalendarIcon className="h-3 w-3 text-[#7C3AED] dark:text-[#A78BFA]" />
+                      <CalendarIcon className="accent-text h-3 w-3" />
                       <span>days left</span>
                     </p>
                   </div>
@@ -805,7 +935,7 @@ export default function App() {
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="Clear search"
-                        className="flex h-6 w-6 items-center justify-center rounded-full bg-[#8B5CF6]/15 text-[#7C3AED] transition-colors hover:bg-[#8B5CF6]/25 dark:text-[#C4B5FD]"
+                        className="accent-badge-soft flex h-6 w-6 items-center justify-center rounded-full transition-opacity hover:opacity-85"
                       >
                         <svg
                           className="h-3.5 w-3.5"
@@ -842,7 +972,7 @@ export default function App() {
                       onClick={() => setFilterMode(mode.id)}
                       className={`flex items-center justify-center gap-1 rounded-[10px] text-[12px] font-semibold transition-all disabled:opacity-50 ${
                         active
-                          ? 'bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-white shadow-sm'
+                          ? 'accent-pill-active'
                           : 'text-[#70678A] hover:text-[#1C1532] dark:text-[#A89EC4] dark:hover:text-white'
                       }`}
                     >
@@ -856,77 +986,187 @@ export default function App() {
               </div>
             </div>
 
-            {boxesLoading ? (
-              <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7 sm:gap-3 md:grid-cols-8 lg:grid-cols-10">
-                {SKELETON_TILES.map((idx) => (
-                  <div
-                    key={idx}
-                    style={{ animationDelay: `${(idx % 10) * 60}ms` }}
-                    className="skeleton h-[56px] rounded-[14px] border border-[#8B5CF6]/10 sm:h-[60px]"
-                  />
-                ))}
+            {/* Choose a Month Pill Bar */}
+            <div className="mb-5">
+              <p className="mb-2.5 flex items-center gap-1.5 text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]">
+                <CalendarIcon className="accent-text h-3.5 w-3.5" />
+                <span>Choose a month</span>
+              </p>
+              <div
+                role="tablist"
+                aria-label="Choose a month"
+                className="flex flex-wrap gap-1.5 sm:gap-2"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  disabled={boxesLoading}
+                  aria-selected={selectedMonth === 'all'}
+                  onClick={() => setSelectedMonth('all')}
+                  className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all disabled:opacity-50 ${
+                    selectedMonth === 'all'
+                      ? 'accent-pill-active'
+                      : 'stat-box text-[#5D527C] hover:border-[var(--accent-soft)] hover:text-[#1C1532] dark:text-[#B8AFD1] dark:hover:text-white'
+                  }`}
+                >
+                  All
+                </button>
+                {monthSummaries.map((month) => {
+                  const active = selectedMonth === month.id
+                  return (
+                    <button
+                      key={month.id}
+                      type="button"
+                      role="tab"
+                      disabled={boxesLoading}
+                      aria-selected={active}
+                      onClick={() => setSelectedMonth(month.id)}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all disabled:opacity-50 ${
+                        active
+                          ? 'accent-pill-active'
+                          : month.isComplete
+                            ? 'border border-emerald-400/35 bg-emerald-500/12 text-emerald-700 hover:border-emerald-400/60 dark:text-emerald-300'
+                            : 'stat-box text-[#5D527C] hover:border-[var(--accent-soft)] hover:text-[#1C1532] dark:text-[#B8AFD1] dark:hover:text-white'
+                      }`}
+                    >
+                      <span>{month.short}</span>
+                      {month.isComplete && (
+                        <CheckIcon
+                          className={`h-3 w-3 ${active ? 'text-white' : 'text-emerald-500 dark:text-emerald-300'}`}
+                        />
+                      )}
+                    </button>
+                  )
+                })}
               </div>
-            ) : visibleBoxes.length === 0 ? (
+            </div>
+
+            {boxesLoading ? (
+              <div className="space-y-6">
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <div className="skeleton h-5 w-24 rounded-lg" />
+                    <div className="skeleton h-3.5 w-24 rounded-lg" />
+                  </div>
+                  <div className="progress-track mb-3.5 h-[5px] w-full overflow-hidden rounded-full">
+                    <div className="skeleton h-full w-full rounded-full" />
+                  </div>
+                  <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7 lg:grid-cols-7 xl:grid-cols-8">
+                    {SKELETON_TILES.map((idx) => (
+                      <div
+                        key={idx}
+                        style={{ animationDelay: `${(idx % 7) * 60}ms` }}
+                        className="skeleton h-[56px] rounded-[14px] border border-[var(--accent-soft)]/10 sm:h-[60px]"
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : visibleMonthSections.length === 0 ? (
               <div className="hero-card flex flex-col items-center justify-center rounded-[20px] px-5 py-10 text-center">
                 <p className="text-sm font-semibold text-[#1C1532] dark:text-white">
                   {trimmedQuery
                     ? `No box found for "${trimmedQuery}"`
                     : filterMode === 'saved'
-                      ? 'No saved boxes yet'
-                      : 'All 365 boxes are saved!'}
+                      ? 'No saved boxes in this view'
+                      : 'All boxes in this view are saved!'}
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setSearchQuery('')
                     setFilterMode('all')
+                    setSelectedMonth('all')
                   }}
-                  className="stat-box mt-4 rounded-xl px-4 py-2 text-xs font-semibold text-[#7C3AED] transition-colors hover:border-[#8B5CF6]/40 dark:text-[#C4B5FD]"
+                  className="stat-box accent-text mt-4 rounded-xl px-4 py-2 text-xs font-semibold transition-colors hover:border-[var(--accent-soft)]"
                 >
                   Show all boxes
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7 sm:gap-3 md:grid-cols-8 lg:grid-cols-10">
-                {visibleBoxes.map((amount) => {
-                  const isSaved = savedSet.has(amount)
-                  const isHighlighted = highlightedBox === amount
-                  return (
-                    <button
-                      key={amount}
-                      ref={(el) => {
-                        if (el) {
-                          boxRefs.current.set(amount, el)
-                        } else {
-                          boxRefs.current.delete(amount)
-                        }
-                      }}
-                      type="button"
-                      aria-pressed={isSaved}
-                      aria-label={`₱${amount} ${isSaved ? 'saved' : 'unsaved'}`}
-                      onClick={() => requestToggleBox(amount)}
-                      className={`peso-tile flex h-[56px] flex-col items-center justify-center rounded-[14px] text-[12px] font-semibold tabular-nums select-none sm:h-[60px] ${
-                        isSaved ? 'peso-tile-saved' : 'peso-tile-unsaved'
-                      } ${isHighlighted ? 'peso-tile-highlight' : ''}`}
-                    >
-                      {isSaved && (
-                        <svg
-                          className="mb-0.5 h-3.5 w-3.5 text-white"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
+              <div className="space-y-7">
+                {visibleMonthSections.map((month) => (
+                  <section key={month.id} aria-labelledby={`month-heading-${month.id}`}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <h2
+                          id={`month-heading-${month.id}`}
+                          className="text-[18px] font-bold tracking-tight text-[#1C1532] dark:text-white"
                         >
-                          <path d="M20 6 9 17l-5-5" />
-                        </svg>
-                      )}
-                      <span>₱{amount}</span>
-                    </button>
-                  )
-                })}
+                          {month.name}
+                        </h2>
+                        {month.isComplete && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
+                            <CheckIcon className="h-2.5 w-2.5" />
+                            <span>Done</span>
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={`text-[12px] font-semibold tabular-nums ${
+                          month.isComplete
+                            ? 'text-emerald-600 dark:text-emerald-300'
+                            : 'text-[#7A7194] dark:text-[#9A90B8]'
+                        }`}
+                      >
+                        {month.savedCount}/{month.days} completed
+                      </span>
+                    </div>
+
+                    <div className="progress-track mt-2 mb-3.5 h-[5px] w-full overflow-hidden rounded-full">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          month.isComplete
+                            ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 shadow-[0_0_10px_rgba(52,211,153,0.55)]'
+                            : 'progress-fill'
+                        }`}
+                        style={{ width: `${month.pct}%` }}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7 lg:grid-cols-7 xl:grid-cols-8">
+                      {month.visibleBoxes.map((amount) => {
+                        const isSaved = savedSet.has(amount)
+                        const isHighlighted = highlightedBox === amount
+                        return (
+                          <button
+                            key={amount}
+                            ref={(el) => {
+                              if (el) {
+                                boxRefs.current.set(amount, el)
+                              } else {
+                                boxRefs.current.delete(amount)
+                              }
+                            }}
+                            type="button"
+                            aria-pressed={isSaved}
+                            aria-label={`₱${amount} ${isSaved ? 'saved' : 'unsaved'}`}
+                            onClick={() => requestToggleBox(amount)}
+                            className={`peso-tile flex h-[56px] flex-col items-center justify-center rounded-[14px] text-[12px] font-semibold tabular-nums select-none sm:h-[60px] ${
+                              isSaved ? 'peso-tile-saved' : 'peso-tile-unsaved'
+                            } ${isHighlighted ? 'peso-tile-highlight' : ''}`}
+                          >
+                            {isSaved && (
+                              <svg
+                                className="mb-0.5 h-3.5 w-3.5 text-white"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M20 6 9 17l-5-5" />
+                              </svg>
+                            )}
+                            <span>₱{amount}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </section>
+                ))}
               </div>
             )}
           </main>
@@ -934,7 +1174,7 @@ export default function App() {
       </div>
 
       {/* Fixed Bottom CTA on Mobile & Tablet */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-white via-white/92 to-transparent pb-6 pt-8 dark:from-[#0B0814] dark:via-[#0B0814]/92 lg:hidden">
+      <div className="bottom-fade pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-6 pt-8 lg:hidden">
         <div className="mx-auto max-w-[430px] px-5 sm:max-w-[680px] sm:px-6 md:max-w-[820px]">
           <button
             type="button"
@@ -1015,7 +1255,7 @@ export default function App() {
                 type="button"
                 disabled={signingOut}
                 onClick={() => setConfirmSignOut(false)}
-                className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[#8B5CF6]/40 disabled:opacity-50 dark:text-[#DDD6FE]"
+                className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-50 dark:text-[#DDD6FE]"
               >
                 Cancel
               </button>
@@ -1041,7 +1281,7 @@ export default function App() {
               id="confirm-toggle-title"
               className={`text-[12px] font-semibold uppercase tracking-wider ${
                 pendingToggle.action === 'save'
-                  ? 'text-[#7C3AED] dark:text-[#A78BFA]'
+                  ? 'accent-text'
                   : 'text-red-500 dark:text-red-400'
               }`}
             >
@@ -1052,7 +1292,7 @@ export default function App() {
               <div
                 className={`flex h-20 w-20 flex-col items-center justify-center rounded-2xl text-2xl font-extrabold shadow-lg tabular-nums ${
                   pendingToggle.action === 'save'
-                    ? 'bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-white'
+                    ? 'accent-gradient text-white'
                     : 'border border-red-500/30 bg-red-500/12 text-red-500 dark:text-red-300'
                 }`}
               >
@@ -1091,7 +1331,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPendingToggle(null)}
-                className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[#8B5CF6]/40 dark:text-[#DDD6FE]"
+                className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] dark:text-[#DDD6FE]"
               >
                 Cancel
               </button>
@@ -1115,7 +1355,7 @@ export default function App() {
           >
             <p
               id="random-pick-title"
-              className="text-[12px] font-semibold uppercase tracking-wider text-[#7C3AED] dark:text-[#A78BFA]"
+              className="accent-text text-[12px] font-semibold uppercase tracking-wider"
             >
               {isRolling ? 'Rolling...' : 'Random Box Pick'}
             </p>
@@ -1131,8 +1371,8 @@ export default function App() {
                     onClick={() => handleChangeRandomRange(range.id)}
                     className={`rounded-lg py-1.5 text-[11px] font-semibold transition-all ${
                       active
-                        ? 'bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-white shadow-sm'
-                        : 'stat-box text-[#5D527C] hover:border-[#8B5CF6]/40 dark:text-[#B8AFD1]'
+                        ? 'accent-pill-active'
+                        : 'stat-box text-[#5D527C] hover:border-[var(--accent-soft)] dark:text-[#B8AFD1]'
                     }`}
                   >
                     {range.label}
@@ -1145,7 +1385,7 @@ export default function App() {
               {randomPick !== null ? (
                 <div
                   key={isRolling ? 'rolling' : `landed-${rollLandId}`}
-                  className={`flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-[26px] font-extrabold text-white shadow-lg tabular-nums select-none ${
+                  className={`accent-gradient flex h-24 w-24 items-center justify-center rounded-2xl text-[26px] font-extrabold text-white tabular-nums select-none ${
                     isRolling ? 'random-tile-rolling opacity-90' : 'random-tile-landed'
                   }`}
                 >
@@ -1173,7 +1413,7 @@ export default function App() {
                   type="button"
                   disabled={randomPick === null || isRolling}
                   onClick={handleRollAgain}
-                  className="stat-box flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[#8B5CF6]/40 disabled:opacity-45 dark:text-[#DDD6FE]"
+                  className="stat-box flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-45 dark:text-[#DDD6FE]"
                 >
                   <RefreshIcon className={isRolling ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
                   <span>Roll Again</span>
@@ -1223,7 +1463,7 @@ export default function App() {
               onClick={(e) => e.stopPropagation()}
               className="hero-card w-full max-w-[330px] rounded-[24px] p-6 text-center"
             >
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-white shadow-lg shadow-purple-600/40">
+              <div className="accent-gradient mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl text-white">
                 <svg
                   className="h-8 w-8"
                   viewBox="0 0 24 24"
@@ -1243,7 +1483,7 @@ export default function App() {
                 </svg>
               </div>
 
-              <p className="text-[12px] font-semibold uppercase tracking-wider text-[#7C3AED] dark:text-[#A78BFA]">
+              <p className="accent-text text-[12px] font-semibold uppercase tracking-wider">
                 {milestone.badge}
               </p>
               <h2
@@ -1252,11 +1492,11 @@ export default function App() {
               >
                 {milestone.title}
               </h2>
-              <p className="mt-2 text-lg font-bold text-[#7C3AED] tabular-nums dark:text-[#C4B5FD]">
-                {formatPeso(milestone.totalSaved)}
+              <p className="accent-text mt-2 text-lg font-bold tabular-nums">
+                {formatPeso(milestone.amount)}
               </p>
               <p className="mt-0.5 text-[12px] font-medium text-[#70678A] tabular-nums dark:text-[#A89EC4]">
-                {milestone.daysDone} of 365 days saved
+                {milestone.subtext}
               </p>
 
               <button
@@ -1281,12 +1521,12 @@ export default function App() {
           onClick={() => setToast(null)}
           className={`toast-pop fixed left-1/2 top-5 z-50 w-[min(calc(100vw-2rem),340px)] overflow-hidden rounded-2xl border px-4 py-3 text-left backdrop-blur-xl ${
             toast.type === 'saved'
-              ? 'border-[#A78BFA]/45 bg-gradient-to-r from-[#21153F]/95 via-[#2B1854]/95 to-[#1F143B]/95 text-white shadow-[0_14px_38px_-6px_rgba(124,58,237,0.65)]'
+              ? 'toast-saved-card text-white'
               : toast.type === 'removed'
                 ? 'border-red-400/35 bg-[#241322]/95 text-white shadow-[0_14px_34px_-8px_rgba(239,68,68,0.45)]'
                 : toast.type === 'error'
                   ? 'border-red-500/45 bg-[#2A1219]/95 text-red-100 shadow-[0_14px_34px_-8px_rgba(239,68,68,0.5)]'
-                  : 'border-purple-400/35 bg-[#1B1330]/95 text-white shadow-xl'
+                  : 'border-[var(--accent-soft)]/35 bg-[#1B1330]/95 text-white shadow-xl'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -1365,10 +1605,10 @@ export default function App() {
           <div
             className={`toast-timer absolute inset-x-0 bottom-0 h-[3px] ${
               toast.type === 'saved'
-                ? 'bg-gradient-to-r from-emerald-400 via-[#A78BFA] to-[#8E54F8]'
+                ? 'bg-gradient-to-r from-emerald-400 via-[var(--accent-soft)] to-[var(--accent-from)]'
                 : toast.type === 'removed' || toast.type === 'error'
                   ? 'bg-red-400'
-                  : 'bg-[#A78BFA]'
+                  : 'bg-[var(--accent-soft)]'
             }`}
           />
         </button>
