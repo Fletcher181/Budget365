@@ -464,7 +464,7 @@ export default function Auth({
   }
 
   return (
-    <div className="app-bg flex min-h-screen flex-col text-[#1C1532] dark:text-[#F7F5FF]">
+    <div className="app-bg flex min-h-screen flex-col text-[#221E33] dark:text-[#EDEDF4]">
       {/* Sticky Website Navbar */}
       <nav aria-label="Main navigation" className="navbar-glass sticky top-0 z-30 w-full">
         <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -490,7 +490,7 @@ export default function Auth({
         {/* SIGN IN VIEW */}
         {view === 'signin' && (
           <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
-            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#1C1532] sm:text-[34px] dark:text-white">
+            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[34px] dark:text-[#EDEDF4]">
               Login to Budget365
             </h1>
             <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
@@ -651,7 +651,7 @@ export default function Auth({
         {/* SIGN UP VIEW */}
         {view === 'signup' && (
           <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
-            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#1C1532] sm:text-[34px] dark:text-white">
+            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[34px] dark:text-[#EDEDF4]">
               Create Account
             </h1>
             <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">

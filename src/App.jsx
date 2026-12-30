@@ -79,7 +79,7 @@ const MILESTONES = [
   { pct: 25, badge: '25% Milestone', title: 'Strong Start!' },
 ]
 
-const CONFETTI_COLORS = ['#8E54F8', '#A78BFA', '#C4B5FD', '#FBBF24', '#34D399', '#F472B6']
+const CONFETTI_COLORS = ['#855EEB', '#9F82F0', '#52BD99', '#E39A30', '#447EE0', '#E34F6D']
 const CONFETTI_PIECES = Array.from({ length: 36 }, (_, i) => ({
   id: i,
   left: `${(i * 2.8 + (i % 5) * 1.1) % 98}%`,
@@ -799,7 +799,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-bg min-h-screen text-[#1C1532] dark:text-[#F7F5FF]">
+    <div className="app-bg min-h-screen text-[#221E33] dark:text-[#EDEDF4]">
       {/* Sticky Minimal Glass Navbar */}
       <Navbar
         username={displayUsername}
@@ -819,7 +819,7 @@ export default function App() {
       <div className="mx-auto w-full max-w-[540px] px-4 pt-6 pb-28 sm:max-w-[680px] sm:px-6 sm:pt-7 md:max-w-[820px] lg:max-w-[1120px] lg:px-8 lg:pt-8 lg:pb-12">
         {/* Personal Greeting */}
         <header className="mb-5 sm:mb-6">
-          <h1 className="truncate text-[24px] font-extrabold tracking-tight text-[#1C1532] sm:text-[28px] dark:text-white">
+          <h1 className="truncate text-[24px] font-extrabold tracking-tight text-[#221E33] sm:text-[28px] dark:text-[#EDEDF4]">
             Hi, <span className="accent-text">{displayUsername}</span>!
           </h1>
         </header>
@@ -870,7 +870,7 @@ export default function App() {
                   <WalletIcon className="accent-text h-4 w-4" />
                   <span>Total Saved</span>
                 </p>
-                <div className="mt-1 text-[38px] font-extrabold leading-tight tracking-tight text-[#1C1532] tabular-nums dark:text-white">
+                <div className="mt-1 text-[38px] font-extrabold leading-tight tracking-tight text-[#221E33] tabular-nums dark:text-[#EDEDF4]">
                   {formatPeso(animatedTotalSaved)}
                 </div>
                 <p className="mt-0.5 text-[13px] font-medium text-[#7A7194] dark:text-[#968CB5]">
@@ -901,7 +901,7 @@ export default function App() {
 
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <div className="stat-box rounded-2xl px-3 py-3 text-center">
-                    <p className="text-[16px] font-bold text-[#1C1532] tabular-nums dark:text-white">
+                    <p className="text-[16px] font-bold text-[#221E33] tabular-nums dark:text-[#EDEDF4]">
                       {formatPeso(animatedRemaining)}
                     </p>
                     <p className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
@@ -910,7 +910,7 @@ export default function App() {
                     </p>
                   </div>
                   <div className="stat-box rounded-2xl px-3 py-3 text-center">
-                    <p className="text-[16px] font-bold text-[#1C1532] tabular-nums dark:text-white">
+                    <p className="text-[16px] font-bold text-[#221E33] tabular-nums dark:text-[#EDEDF4]">
                       {animatedDaysLeft}
                     </p>
                     <p className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
@@ -1145,7 +1145,7 @@ export default function App() {
                       <div className="flex items-center gap-2">
                         <h2
                           id={`month-heading-${month.id}`}
-                          className="text-[18px] font-bold tracking-tight text-[#1C1532] dark:text-white"
+                          className="text-[18px] font-bold tracking-tight text-[#221E33] dark:text-[#EDEDF4]"
                         >
                           {month.name}
                         </h2>
@@ -1364,7 +1364,7 @@ export default function App() {
                 type="button"
                 disabled={signingOut}
                 onClick={handleSignOut}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-red-500/25 transition-all hover:bg-red-600 active:scale-[0.98] disabled:opacity-60"
+                className="danger-btn flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold disabled:opacity-60"
               >
                 <LogoutIcon className="h-4 w-4" />
                 <span>{signingOut ? 'Logging out...' : 'Yes, Logout'}</span>
@@ -1428,10 +1428,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={confirmPendingToggle}
-                className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold text-white transition-all active:scale-[0.98] ${
-                  pendingToggle.action === 'save'
-                    ? 'cta-btn'
-                    : 'bg-red-500 shadow-lg shadow-red-500/25 hover:bg-red-600'
+                className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold transition-all active:scale-[0.98] ${
+                  pendingToggle.action === 'save' ? 'cta-btn' : 'danger-btn'
                 }`}
               >
                 {pendingToggle.action === 'save' ? (

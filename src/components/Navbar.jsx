@@ -70,7 +70,7 @@ export default function Navbar({
             ₱
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[15px] font-bold leading-tight tracking-tight text-[#1C1532] sm:text-[16px] dark:text-white">
+            <span className="block truncate text-[15px] font-bold leading-tight tracking-tight text-[#221E33] sm:text-[16px] dark:text-[#EDEDF4]">
               Budget365
             </span>
             <span className="hidden text-[11px] font-medium leading-tight text-[#70678A] sm:block dark:text-[#A89EC4]">
@@ -91,7 +91,7 @@ export default function Navbar({
             <span className="skeleton h-4 w-32 rounded-full" />
           ) : (
             <span className="flex items-center gap-2 text-[12px] font-semibold tabular-nums">
-              <span className="font-bold text-[#1C1532] dark:text-white">
+              <span className="font-bold text-[#221E33] dark:text-[#EDEDF4]">
                 {formatPeso(totalSaved)}
               </span>
               <span className="text-[#B4ACC9] dark:text-[#5E547A]">•</span>
@@ -153,7 +153,7 @@ export default function Navbar({
                       {initial}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-bold text-[#1C1532] dark:text-white">
+                      <p className="truncate text-[13px] font-bold text-[#221E33] dark:text-[#EDEDF4]">
                         {displayName}
                       </p>
                       <p className="truncate text-[11px] font-medium text-[#70678A] dark:text-[#A89EC4]">
