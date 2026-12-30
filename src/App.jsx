@@ -28,6 +28,7 @@ import SetupCard from './components/SetupCard'
 
 const TOTAL_DAYS = 365
 const GOAL_AMOUNT = (TOTAL_DAYS * (TOTAL_DAYS + 1)) / 2 // 66,795
+const CURRENT_YEAR = new Date().getFullYear()
 const ALL_BOXES = Array.from({ length: TOTAL_DAYS }, (_, i) => i + 1)
 const SKELETON_TILES = Array.from({ length: 35 }, (_, i) => i)
 
@@ -817,11 +818,15 @@ export default function App() {
       />
 
       <div className="mx-auto w-full max-w-[540px] px-4 pt-6 pb-28 sm:max-w-[680px] sm:px-6 sm:pt-7 md:max-w-[820px] lg:max-w-[1120px] lg:px-8 lg:pt-8 lg:pb-12">
-        {/* Personal Greeting */}
-        <header className="mb-5 sm:mb-6">
-          <h1 className="truncate text-[24px] font-extrabold tracking-tight text-[#221E33] sm:text-[28px] dark:text-[#EDEDF4]">
-            Hi, <span className="accent-text">{displayUsername}</span>!
+        {/* Personal Greeting + Year */}
+        <header className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
+          <h1 className="min-w-0 truncate text-[19px] font-extrabold tracking-tight text-[#221E33] sm:text-[25px] lg:text-[27px] dark:text-[#EDEDF4]">
+            Ipon na, <span className="accent-text">{displayUsername}</span>!
           </h1>
+          <span className="stat-box inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold text-[#3B3156] tabular-nums sm:px-3.5 sm:text-[13px] dark:text-[#E5E0F5]">
+            <CalendarIcon className="accent-text h-3.5 w-3.5" />
+            <span>Year {CURRENT_YEAR}</span>
+          </span>
         </header>
 
         {/* Responsive Content: Stacked on Mobile/Tablet, Sticky Sidebar + Grid on Desktop */}
