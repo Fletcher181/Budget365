@@ -27,6 +27,10 @@
         try {
           var theme = localStorage.getItem('budget365_theme')
           document.documentElement.classList.toggle('dark', theme !== 'light')
+          var accent = localStorage.getItem('budget365_accent')
+          if (accent) {
+            document.documentElement.dataset.accent = accent
+          }
         } catch (e) {
           document.documentElement.classList.add('dark')
         }

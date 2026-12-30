@@ -31,7 +31,7 @@ function getPasswordStrength(password) {
   if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score += 1
 
   if (score <= 2) return { score: 2, label: 'Fair', color: 'bg-amber-400' }
-  if (score === 3) return { score: 3, label: 'Good', color: 'bg-[#8B5CF6]' }
+  if (score === 3) return { score: 3, label: 'Good', color: 'bg-[var(--accent-from)]' }
   return { score: 4, label: 'Strong', color: 'bg-emerald-400' }
 }
 
@@ -441,7 +441,7 @@ export default function Auth({
       {/* Responsive Website Top Bar */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-6 sm:px-8">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-b from-[#8E54F8] to-[#7C3AED] text-base font-extrabold text-white shadow-md shadow-purple-600/30">
+          <div className="accent-gradient flex h-9 w-9 items-center justify-center rounded-xl text-base font-extrabold text-white">
             ₱
           </div>
           <span className="text-[15px] font-semibold tracking-tight sm:text-base">
@@ -529,7 +529,7 @@ export default function Auth({
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="peer h-4 w-4 cursor-pointer appearance-none rounded-[5px] border border-[#C4B5FD] bg-transparent transition-all checked:border-[#8B5CF6] checked:bg-[#7C3AED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78BFA] dark:border-[#6D5B9E]"
+                        className="accent-checkbox peer h-4 w-4 cursor-pointer appearance-none rounded-[5px] bg-transparent transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-soft)]"
                       />
                       <svg
                         className="pointer-events-none absolute h-3 w-3 text-white opacity-0 transition-opacity peer-checked:opacity-100"
@@ -552,7 +552,7 @@ export default function Auth({
                   <button
                     type="button"
                     onClick={() => switchView('forgot')}
-                    className="text-[13px] font-medium text-[#7C3AED] transition-colors hover:underline dark:text-[#A78BFA]"
+                    className="accent-text text-[13px] font-medium transition-colors hover:underline"
                   >
                     Forgot password?
                   </button>
@@ -570,7 +570,7 @@ export default function Auth({
                       type="button"
                       disabled={resending || resendCooldown > 0}
                       onClick={() => handleResendConfirmation(unconfirmedEmail)}
-                      className="mt-2 inline-flex items-center font-semibold text-[#7C3AED] underline hover:no-underline disabled:opacity-50 dark:text-[#C4B5FD]"
+                      className="accent-text mt-2 inline-flex items-center font-semibold underline hover:no-underline disabled:opacity-50"
                     >
                       {resending
                         ? 'Sending...'
@@ -606,7 +606,7 @@ export default function Auth({
               <button
                 type="button"
                 onClick={() => switchView('signup')}
-                className="font-semibold text-[#7C3AED] hover:underline dark:text-[#A78BFA]"
+                className="accent-text font-semibold hover:underline"
               >
                 Create Account
               </button>
@@ -783,7 +783,7 @@ export default function Auth({
               <button
                 type="button"
                 onClick={() => switchView('signin')}
-                className="font-semibold text-[#7C3AED] hover:underline dark:text-[#A78BFA]"
+                className="accent-text font-semibold hover:underline"
               >
                 Login
               </button>
@@ -794,7 +794,7 @@ export default function Auth({
         {/* EMAIL CONFIRMATION SENT VIEW */}
         {view === 'verify' && (
           <div className="hero-card w-full rounded-[24px] p-7 text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-b from-[#8E54F8]/20 to-[#7C3AED]/20 text-[#7C3AED] ring-1 ring-[#8B5CF6]/30 dark:text-[#C4B5FD]">
+            <div className="accent-badge-soft mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ring-[var(--accent-soft)]/35">
               <MailIcon className="h-7 w-7" />
             </div>
 
@@ -838,7 +838,7 @@ export default function Auth({
                 type="button"
                 disabled={resending || resendCooldown > 0}
                 onClick={() => handleResendConfirmation(email.trim())}
-                className="stat-box h-[46px] w-full rounded-xl text-[13px] font-semibold text-[#4C3F6B] transition-colors hover:border-[#8B5CF6]/40 disabled:opacity-50 dark:text-[#DDD6FE]"
+                className="stat-box h-[46px] w-full rounded-xl text-[13px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-50 dark:text-[#DDD6FE]"
               >
                 {resending
                   ? 'Resending...'
@@ -909,7 +909,7 @@ export default function Auth({
               <button
                 type="button"
                 onClick={() => switchView('signin')}
-                className="font-semibold text-[#7C3AED] hover:underline dark:text-[#A78BFA]"
+                className="accent-text font-semibold hover:underline"
               >
                 Back to Login
               </button>
@@ -920,7 +920,7 @@ export default function Auth({
         {/* RESET LINK SENT VIEW */}
         {view === 'reset-sent' && (
           <div className="hero-card w-full rounded-[24px] p-7 text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-b from-[#8E54F8]/20 to-[#7C3AED]/20 text-[#7C3AED] ring-1 ring-[#8B5CF6]/30 dark:text-[#C4B5FD]">
+            <div className="accent-badge-soft mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ring-[var(--accent-soft)]/35">
               <SendIcon className="h-6 w-6" />
             </div>
 
@@ -964,7 +964,7 @@ export default function Auth({
                 type="button"
                 disabled={resending || resendCooldown > 0}
                 onClick={handleResendReset}
-                className="stat-box h-[46px] w-full rounded-xl text-[13px] font-semibold text-[#4C3F6B] transition-colors hover:border-[#8B5CF6]/40 disabled:opacity-50 dark:text-[#DDD6FE]"
+                className="stat-box h-[46px] w-full rounded-xl text-[13px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-50 dark:text-[#DDD6FE]"
               >
                 {resending
                   ? 'Resending...'
