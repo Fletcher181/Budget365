@@ -805,10 +805,6 @@ export default function App() {
       <Navbar
         username={displayUsername}
         email={session?.user?.email ?? ''}
-        totalSaved={animatedTotalSaved}
-        pct={animatedPct}
-        daysDone={animatedDaysDone}
-        loading={boxesLoading}
         darkMode={darkMode}
         onToggleTheme={toggleTheme}
         accent={accent}

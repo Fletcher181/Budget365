@@ -1,19 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import ColorPicker from './ColorPicker'
-import { EditIcon, LogoutIcon, WalletIcon } from './Icons'
+import { EditIcon, LogoutIcon } from './Icons'
 import ThemeToggle from './ThemeToggle'
-
-function formatPeso(n) {
-  return '₱' + n.toLocaleString('en-PH')
-}
 
 export default function Navbar({
   username = '',
   email = '',
-  totalSaved = 0,
-  pct = 0,
-  daysDone = 0,
-  loading = false,
   darkMode,
   onToggleTheme,
   accent,
@@ -79,29 +71,6 @@ export default function Navbar({
           </span>
         </button>
 
-        {/* Center: Live Saved Pill (Tablet & Desktop) */}
-        <button
-          type="button"
-          onClick={scrollToTop}
-          aria-label="Current savings progress"
-          className="stat-box hidden items-center gap-2 rounded-full px-3.5 py-1.5 transition-colors hover:border-[var(--accent-soft)] md:flex"
-        >
-          <WalletIcon className="accent-text h-3.5 w-3.5 shrink-0" />
-          {loading ? (
-            <span className="skeleton h-4 w-32 rounded-full" />
-          ) : (
-            <span className="flex items-center gap-2 text-[12px] font-semibold tabular-nums">
-              <span className="font-bold text-[#221E33] dark:text-[#EDEDF4]">
-                {formatPeso(totalSaved)}
-              </span>
-              <span className="text-[#B4ACC9] dark:text-[#5E547A]">•</span>
-              <span className="accent-text font-bold">{pct.toFixed(1)}%</span>
-              <span className="text-[#B4ACC9] dark:text-[#5E547A]">•</span>
-              <span className="text-[#70678A] dark:text-[#A89EC4]">{daysDone}/365</span>
-            </span>
-          )}
-        </button>
-
         {/* Right: Color, Dark/Light Toggle & Account Dropdown */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ColorPicker accent={accent} onChange={onChangeAccent} />
@@ -161,16 +130,6 @@ export default function Navbar({
                       </p>
                     </div>
                   </div>
-
-                  {!loading && (
-                    <div className="stat-box mt-2.5 flex items-center justify-between rounded-xl px-2.5 py-1.5 text-[11px] font-semibold tabular-nums md:hidden">
-                      <span className="text-[#1C1532] dark:text-white">
-                        {formatPeso(totalSaved)}
-                      </span>
-                      <span className="accent-text">{pct.toFixed(1)}%</span>
-                      <span className="text-[#70678A] dark:text-[#A89EC4]">{daysDone}/365</span>
-                    </div>
-                  )}
                 </div>
 
                 <div className="my-1 h-px bg-[#1C1532]/10 dark:bg-white/10" />
