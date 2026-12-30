@@ -486,70 +486,71 @@ export default function Auth({
       </nav>
 
       {/* Main Centered Split-Card Auth Container */}
-      <main className="mx-auto flex w-full max-w-[960px] flex-1 items-center justify-center px-4 py-7 sm:px-6 sm:py-10">
-        <div className="hero-card w-full overflow-hidden rounded-[28px] md:grid md:grid-cols-[1.02fr_1fr]">
-          {/* Left Visual Hero Panel */}
-          <aside className="relative flex min-h-[230px] flex-col justify-between overflow-hidden bg-[#161322] p-6 sm:min-h-[270px] sm:p-7 md:min-h-[600px] md:p-8">
-            <img
-              src="/login-hero.jpg"
-              alt="Budget365 portrait"
-              className="absolute inset-0 h-full w-full object-cover object-[42%_22%] scale-[1.02]"
-            />
-
-            {/* Soft Theme-Tinted Arch Glow & Editorial Scrim */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full opacity-40 blur-3xl"
-              style={{ background: 'var(--accent-to)' }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12101B]/92 via-[#12101B]/38 to-[#12101B]/20"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#12101B]/72 via-[#12101B]/18 to-transparent"
-            />
-
-            {/* Top-Left Brand Mark */}
-            <div className="relative z-10 flex items-center gap-2">
-              <span className="accent-gradient flex h-8 w-8 items-center justify-center rounded-xl text-sm font-extrabold text-[#F6F6FA]">
-                ₱
-              </span>
-              <span className="rounded-full border border-white/15 bg-[#12101B]/45 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#EDEDF4] backdrop-blur-md">
-                Budget365
-              </span>
-            </div>
-
-            {/* Bottom-Left Editorial Copy */}
-            <div className="relative z-10 mt-10 md:mt-auto">
-              <p className="text-[30px] font-extrabold leading-[0.98] tracking-tight text-[#F6F6FA] drop-shadow-sm sm:text-[34px] md:text-[44px]">
-                Save
-                <br />
-                Track
-                <br />
-                Grow
-              </p>
-
-              <div
-                aria-hidden="true"
-                className="my-3 h-[2.5px] w-9 rounded-full bg-[var(--accent-from)]"
+      <main className="mx-auto flex w-full max-w-[940px] flex-1 items-center justify-center px-4 py-7 sm:px-6 sm:py-10">
+        {/* Subtle Razor-Thin Outer Rim */}
+        <div className="auth-shell w-full rounded-[26px] p-[3px]">
+          <div className="auth-form-panel relative grid overflow-hidden rounded-[23px] md:grid-cols-[0.98fr_1.02fr]">
+            {/* Left Visual Hero Panel (blends naturally into the right form panel) */}
+            <aside className="relative flex min-h-[240px] flex-col justify-end overflow-hidden bg-[#161322] p-6 pb-8 sm:min-h-[280px] sm:p-7 md:min-h-[560px] md:p-8">
+              <img
+                src="/login-hero.jpg"
+                alt="Budget365 portrait"
+                className="absolute inset-0 h-full w-full object-cover object-[40%_22%]"
               />
 
-              <p className="max-w-[230px] text-[12px] leading-relaxed text-[#DDDCE8] md:text-[13px]">
-                Log in to continue your 365-day peso savings journey.
-              </p>
+              {/* Harmonious Theme Tint & Bottom Scrim */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-16 -top-16 h-60 w-60 rounded-full opacity-35 blur-3xl"
+                style={{ background: 'var(--accent-to)' }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12101B]/88 via-[#12101B]/30 to-[#12101B]/12"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#12101B]/65 via-[#12101B]/10 to-transparent"
+              />
 
-              <div aria-hidden="true" className="mt-4 hidden items-center gap-1.5 md:flex">
-                <span className="h-1.5 w-6 rounded-full bg-[var(--accent-from)]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F6F6FA]/45" />
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F6F6FA]/45" />
+              {/* Natural Seam Blend into Form Panel */}
+              <div
+                aria-hidden="true"
+                className="auth-seam-fade-x pointer-events-none absolute inset-y-0 right-0 hidden w-24 md:block"
+              />
+              <div
+                aria-hidden="true"
+                className="auth-seam-fade-y pointer-events-none absolute inset-x-0 bottom-0 h-16 md:hidden"
+              />
+
+              {/* Bottom-Left Editorial Copy */}
+              <div className="relative z-10">
+                <span className="accent-gradient mb-3 inline-flex h-8 w-8 items-center justify-center rounded-xl text-sm font-extrabold text-[#F6F6FA]">
+                  ₱
+                </span>
+
+                <p className="text-[28px] font-extrabold leading-[1.0] tracking-tight text-[#F6F6FA] drop-shadow-sm sm:text-[32px] md:text-[38px]">
+                  Gang
+                  <br />
+                  Kapatid
+                  <br />
+                  Lang
+                </p>
+
+                <p className="mt-2.5 max-w-[270px] text-[12px] leading-relaxed text-[#DDDCE8] md:text-[13px]">
+                  OK lang kahit kapatid lang tingin niya sa akin, basta pag-ipon na!
+                </p>
+
+                <div aria-hidden="true" className="mt-4 flex items-center gap-1.5">
+                  <span className="h-[3px] w-7 rounded-full bg-[#F6F6FA]" />
+                  <span className="h-[3px] w-5 rounded-full bg-[#F6F6FA]/35" />
+                  <span className="h-[3px] w-5 rounded-full bg-[#F6F6FA]/35" />
+                </div>
               </div>
-            </div>
-          </aside>
+            </aside>
 
-          {/* Right Form Column */}
-          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+            {/* Right Form Panel (solid opaque, seamless transition) */}
+            <div className="auth-form-panel relative z-10 flex flex-col justify-center p-6 sm:p-8 lg:p-10">
         {/* SIGN IN VIEW */}
         {view === 'signin' && (
           <section className="w-full">
@@ -1210,6 +1211,7 @@ export default function Auth({
             </form>
           </section>
         )}
+            </div>
           </div>
         </div>
       </main>
