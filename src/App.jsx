@@ -20,6 +20,7 @@ import {
   TargetIcon,
   TrophyIcon,
   UndoIcon,
+  UserIcon,
   WalletIcon,
 } from './components/Icons'
 import Navbar from './components/Navbar'
@@ -166,6 +167,9 @@ export default function App() {
   const [pendingToggle, setPendingToggle] = useState(null)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [editUsernameOpen, setEditUsernameOpen] = useState(false)
+  const [usernameInput, setUsernameInput] = useState('')
+  const [savingUsername, setSavingUsername] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [filterMode, setFilterMode] = useState('all')
   const [selectedMonth, setSelectedMonth] = useState('all')
@@ -297,9 +301,17 @@ export default function App() {
 
   // Close open modals with Escape key
   useEffect(() => {
-    if (!randomModalOpen && pendingToggle === null && !confirmSignOut && !milestone) return
+    if (
+      !randomModalOpen &&
+      pendingToggle === null &&
+      !confirmSignOut &&
+      !milestone &&
+      !editUsernameOpen
+    ) {
+      return
+    }
     function handleKeyDown(e) {
-      if (e.key === 'Escape' && !signingOut) {
+      if (e.key === 'Escape' && !signingOut && !savingUsername) {
         if (rollTimerRef.current) {
           clearTimeout(rollTimerRef.current)
           rollTimerRef.current = null
@@ -309,11 +321,20 @@ export default function App() {
         setPendingToggle(null)
         setConfirmSignOut(false)
         setMilestone(null)
+        setEditUsernameOpen(false)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [randomModalOpen, pendingToggle, confirmSignOut, milestone, signingOut])
+  }, [
+    randomModalOpen,
+    pendingToggle,
+    confirmSignOut,
+    milestone,
+    editUsernameOpen,
+    signingOut,
+    savingUsername,
+  ])
 
   const boxesLoading = Boolean(session && loadedUserId !== session.user.id)
 
@@ -669,6 +690,44 @@ export default function App() {
     }, 1800)
   }
 
+  const displayUsername =
+    session?.user?.user_metadata?.username?.trim() ||
+    session?.user?.email?.split('@')[0] ||
+    'Saver'
+
+  function openEditUsernameModal() {
+    setUsernameInput(session?.user?.user_metadata?.username?.trim() || displayUsername)
+    setEditUsernameOpen(true)
+  }
+
+  async function handleSaveUsername(e) {
+    e.preventDefault()
+    if (!supabase || !session || savingUsername) return
+
+    const trimmed = usernameInput.trim()
+    if (trimmed.length < 2) {
+      showToast({ type: 'error', title: 'Username must be at least 2 characters.' })
+      return
+    }
+
+    setSavingUsername(true)
+    const { data, error } = await supabase.auth.updateUser({
+      data: { username: trimmed },
+    })
+    setSavingUsername(false)
+
+    if (error) {
+      showToast({ type: 'error', title: 'Could not update username.' })
+      return
+    }
+
+    if (data?.user) {
+      setSession((prev) => (prev ? { ...prev, user: data.user } : prev))
+    }
+    setEditUsernameOpen(false)
+    showToast(`Username updated to ${trimmed}!`)
+  }
+
   async function handleChangeAccent(nextAccent) {
     const safeAccent = normalizeAccent(nextAccent)
     const prevAccent = accent
@@ -743,6 +802,7 @@ export default function App() {
     <div className="app-bg min-h-screen text-[#1C1532] dark:text-[#F7F5FF]">
       {/* Sticky Minimal Glass Navbar */}
       <Navbar
+        username={displayUsername}
         email={session?.user?.email ?? ''}
         totalSaved={animatedTotalSaved}
         pct={animatedPct}
@@ -752,10 +812,18 @@ export default function App() {
         onToggleTheme={toggleTheme}
         accent={accent}
         onChangeAccent={handleChangeAccent}
+        onRequestEditUsername={openEditUsernameModal}
         onRequestLogout={() => setConfirmSignOut(true)}
       />
 
       <div className="mx-auto w-full max-w-[540px] px-4 pt-6 pb-28 sm:max-w-[680px] sm:px-6 sm:pt-7 md:max-w-[820px] lg:max-w-[1120px] lg:px-8 lg:pt-8 lg:pb-12">
+        {/* Personal Greeting */}
+        <header className="mb-5 sm:mb-6">
+          <h1 className="truncate text-[24px] font-extrabold tracking-tight text-[#1C1532] sm:text-[28px] dark:text-white">
+            Hi, <span className="accent-text">{displayUsername}</span>!
+          </h1>
+        </header>
+
         {/* Responsive Content: Stacked on Mobile/Tablet, Sticky Sidebar + Grid on Desktop */}
         <div className="lg:grid lg:grid-cols-[330px_1fr] lg:items-start lg:gap-8 xl:grid-cols-[350px_1fr]">
           {/* Hero Summary Card + Desktop CTA */}
@@ -1188,7 +1256,71 @@ export default function App() {
         </div>
       </div>
 
-      {/* Sign Out Confirmation Modal */}
+      {/* Edit Username Modal */}
+      {editUsernameOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-username-title"
+          onClick={() => {
+            if (!savingUsername) setEditUsernameOpen(false)
+          }}
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0814]/70 p-5 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="hero-card w-full max-w-[340px] rounded-[24px] p-6"
+          >
+            <h2
+              id="edit-username-title"
+              className="text-center text-[18px] font-bold text-[#1C1532] dark:text-white"
+            >
+              Edit Username
+            </h2>
+
+            <form onSubmit={handleSaveUsername} className="mt-5 space-y-4">
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <UserIcon className="h-[18px] w-[18px]" />
+                </span>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  minLength={2}
+                  maxLength={24}
+                  value={usernameInput}
+                  onChange={(e) => setUsernameInput(e.target.value)}
+                  placeholder="Enter your username"
+                  aria-label="Username"
+                  className="auth-input h-[48px] w-full rounded-xl pl-11 pr-4 text-[14px] font-medium placeholder-[#948CAE] outline-none dark:placeholder-[#776D96]"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <button
+                  type="submit"
+                  disabled={savingUsername || usernameInput.trim().length < 2}
+                  className="cta-btn flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold text-white disabled:opacity-50"
+                >
+                  <CheckIcon className="h-4 w-4" />
+                  <span>{savingUsername ? 'Saving...' : 'Save Username'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={savingUsername}
+                  onClick={() => setEditUsernameOpen(false)}
+                  className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-50 dark:text-[#DDD6FE]"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Logout Confirmation Modal */}
       {confirmSignOut && (
         <div
           role="dialog"

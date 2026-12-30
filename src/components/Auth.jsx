@@ -35,6 +35,24 @@ function getPasswordStrength(password) {
   return { score: 4, label: 'Strong', color: 'bg-emerald-400' }
 }
 
+function UserFieldIcon({ className = 'h-[18px] w-[18px]' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  )
+}
+
 function MailIcon({ className = 'h-[18px] w-[18px]' }) {
   return (
     <svg
@@ -208,6 +226,7 @@ export default function Auth({
   onRecoveryComplete,
 }) {
   const [view, setView] = useState(isRecovery ? 'recovery' : 'signin')
+  const [username, setUsername] = useState('')
   const [email, setEmail] = useState(() => getSavedEmail())
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -297,10 +316,15 @@ export default function Auth({
     e.preventDefault()
     if (!supabase) return
 
+    const trimmedUsername = username.trim()
     const trimmedEmail = email.trim()
     setError('')
     setMessage('')
 
+    if (trimmedUsername.length < 2) {
+      setError('Username must be at least 2 characters long.')
+      return
+    }
     if (password.length < 6) {
       setError('Password must be at least 6 characters long.')
       return
@@ -319,6 +343,9 @@ export default function Auth({
       password,
       options: {
         emailRedirectTo: window.location.origin,
+        data: {
+          username: trimmedUsername,
+        },
       },
     })
 
@@ -632,6 +659,33 @@ export default function Auth({
             </p>
 
             <form onSubmit={handleSignUp} className="mt-8 space-y-5">
+              {/* Username */}
+              <div>
+                <label
+                  htmlFor="signup-username"
+                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                >
+                  Username
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                    <UserFieldIcon />
+                  </span>
+                  <input
+                    id="signup-username"
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={24}
+                    autoComplete="username"
+                    placeholder="Choose a username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                  />
+                </div>
+              </div>
+
               {/* Email */}
               <div>
                 <label

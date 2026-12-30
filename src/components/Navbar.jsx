@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import ColorPicker from './ColorPicker'
-import { LogoutIcon, WalletIcon } from './Icons'
+import { EditIcon, LogoutIcon, WalletIcon } from './Icons'
 import ThemeToggle from './ThemeToggle'
 
 function formatPeso(n) {
@@ -8,6 +8,7 @@ function formatPeso(n) {
 }
 
 export default function Navbar({
+  username = '',
   email = '',
   totalSaved = 0,
   pct = 0,
@@ -17,12 +18,14 @@ export default function Navbar({
   onToggleTheme,
   accent,
   onChangeAccent,
+  onRequestEditUsername,
   onRequestLogout,
 }) {
   const [accountOpen, setAccountOpen] = useState(false)
   const accountRef = useRef(null)
 
-  const initial = (email?.trim()?.[0] ?? 'U').toUpperCase()
+  const displayName = username || email?.split('@')[0] || 'Account'
+  const initial = (displayName?.trim()?.[0] ?? 'U').toUpperCase()
 
   useEffect(() => {
     if (!accountOpen) return
@@ -142,7 +145,7 @@ export default function Navbar({
               <div
                 role="menu"
                 aria-label="Account options"
-                className="hero-card absolute right-0 top-11 z-40 w-[240px] rounded-2xl p-2 shadow-2xl"
+                className="hero-card absolute right-0 top-11 z-40 w-[244px] rounded-2xl p-2 shadow-2xl"
               >
                 <div className="px-2.5 py-2">
                   <div className="flex items-center gap-2.5">
@@ -150,10 +153,10 @@ export default function Navbar({
                       {initial}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#70678A] dark:text-[#A89EC4]">
-                        Account
+                      <p className="truncate text-[13px] font-bold text-[#1C1532] dark:text-white">
+                        {displayName}
                       </p>
-                      <p className="truncate text-[13px] font-semibold text-[#1C1532] dark:text-white">
+                      <p className="truncate text-[11px] font-medium text-[#70678A] dark:text-[#A89EC4]">
                         {email || 'Signed in'}
                       </p>
                     </div>
@@ -171,6 +174,19 @@ export default function Navbar({
                 </div>
 
                 <div className="my-1 h-px bg-[#1C1532]/10 dark:bg-white/10" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setAccountOpen(false)
+                    onRequestEditUsername()
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold text-[#3B3156] transition-colors hover:bg-black/5 dark:text-[#E5E0F5] dark:hover:bg-white/8"
+                >
+                  <EditIcon className="accent-text h-4 w-4" />
+                  <span>Edit Username</span>
+                </button>
 
                 <button
                   type="button"
