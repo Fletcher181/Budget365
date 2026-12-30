@@ -485,12 +485,75 @@ export default function Auth({
         </div>
       </nav>
 
-      {/* Main Centered Form Container */}
-      <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-5 py-8 sm:px-6 sm:py-12">
+      {/* Main Centered Split-Card Auth Container */}
+      <main className="mx-auto flex w-full max-w-[960px] flex-1 items-center justify-center px-4 py-7 sm:px-6 sm:py-10">
+        <div className="hero-card w-full overflow-hidden rounded-[28px] md:grid md:grid-cols-[1.02fr_1fr]">
+          {/* Left Visual Hero Panel */}
+          <aside className="relative flex min-h-[230px] flex-col justify-between overflow-hidden bg-[#161322] p-6 sm:min-h-[270px] sm:p-7 md:min-h-[600px] md:p-8">
+            <img
+              src="/login-hero.jpg"
+              alt="Budget365 portrait"
+              className="absolute inset-0 h-full w-full object-cover object-[42%_22%] scale-[1.02]"
+            />
+
+            {/* Soft Theme-Tinted Arch Glow & Editorial Scrim */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full opacity-40 blur-3xl"
+              style={{ background: 'var(--accent-to)' }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12101B]/92 via-[#12101B]/38 to-[#12101B]/20"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#12101B]/72 via-[#12101B]/18 to-transparent"
+            />
+
+            {/* Top-Left Brand Mark */}
+            <div className="relative z-10 flex items-center gap-2">
+              <span className="accent-gradient flex h-8 w-8 items-center justify-center rounded-xl text-sm font-extrabold text-[#F6F6FA]">
+                ₱
+              </span>
+              <span className="rounded-full border border-white/15 bg-[#12101B]/45 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#EDEDF4] backdrop-blur-md">
+                Budget365
+              </span>
+            </div>
+
+            {/* Bottom-Left Editorial Copy */}
+            <div className="relative z-10 mt-10 md:mt-auto">
+              <p className="text-[30px] font-extrabold leading-[0.98] tracking-tight text-[#F6F6FA] drop-shadow-sm sm:text-[34px] md:text-[44px]">
+                Save
+                <br />
+                Track
+                <br />
+                Grow
+              </p>
+
+              <div
+                aria-hidden="true"
+                className="my-3 h-[2.5px] w-9 rounded-full bg-[var(--accent-from)]"
+              />
+
+              <p className="max-w-[230px] text-[12px] leading-relaxed text-[#DDDCE8] md:text-[13px]">
+                Log in to continue your 365-day peso savings journey.
+              </p>
+
+              <div aria-hidden="true" className="mt-4 hidden items-center gap-1.5 md:flex">
+                <span className="h-1.5 w-6 rounded-full bg-[var(--accent-from)]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F6F6FA]/45" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F6F6FA]/45" />
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Form Column */}
+          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
         {/* SIGN IN VIEW */}
         {view === 'signin' && (
-          <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
-            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[34px] dark:text-[#EDEDF4]">
+          <section className="w-full">
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[32px] dark:text-[#EDEDF4]">
               Login to Budget365
             </h1>
             <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
@@ -650,8 +713,8 @@ export default function Auth({
 
         {/* SIGN UP VIEW */}
         {view === 'signup' && (
-          <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
-            <h1 className="text-[30px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[34px] dark:text-[#EDEDF4]">
+          <section className="w-full">
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[32px] dark:text-[#EDEDF4]">
               Create Account
             </h1>
             <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
@@ -854,7 +917,7 @@ export default function Auth({
 
         {/* EMAIL CONFIRMATION SENT VIEW */}
         {view === 'verify' && (
-          <div className="hero-card w-full rounded-[24px] p-7 text-center">
+          <div className="w-full py-4 text-center">
             <div className="accent-badge-soft mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ring-[var(--accent-soft)]/35">
               <MailIcon className="h-7 w-7" />
             </div>
@@ -913,8 +976,8 @@ export default function Auth({
 
         {/* FORGOT PASSWORD VIEW */}
         {view === 'forgot' && (
-          <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
-            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#1C1532] sm:text-[32px] dark:text-white">
+          <section className="w-full">
+            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[30px] dark:text-[#EDEDF4]">
               Reset Password
             </h1>
             <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
@@ -980,7 +1043,7 @@ export default function Auth({
 
         {/* RESET LINK SENT VIEW */}
         {view === 'reset-sent' && (
-          <div className="hero-card w-full rounded-[24px] p-7 text-center">
+          <div className="w-full py-4 text-center">
             <div className="accent-badge-soft mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ring-[var(--accent-soft)]/35">
               <SendIcon className="h-6 w-6" />
             </div>
@@ -1039,8 +1102,8 @@ export default function Auth({
 
         {/* PASSWORD RECOVERY VIEW */}
         {view === 'recovery' && (
-          <section className="hero-card w-full rounded-[24px] p-6 sm:p-8">
-            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#1C1532] sm:text-[32px] dark:text-white">
+          <section className="w-full">
+            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[30px] dark:text-[#EDEDF4]">
               New Password
             </h1>
             <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
@@ -1147,6 +1210,8 @@ export default function Auth({
             </form>
           </section>
         )}
+          </div>
+        </div>
       </main>
     </div>
   )
