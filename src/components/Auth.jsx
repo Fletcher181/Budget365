@@ -464,19 +464,19 @@ export default function Auth({
   }
 
   return (
-    <div className="app-bg flex min-h-screen flex-col text-[#221E33] dark:text-[#EDEDF4]">
+    <div className="app-bg flex min-h-screen flex-col text-[#221F30] dark:text-[#ECEBF2]">
       {/* Sticky Website Navbar */}
       <nav aria-label="Main navigation" className="navbar-glass sticky top-0 z-30 w-full">
         <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="accent-gradient flex h-9 w-9 items-center justify-center rounded-xl text-[15px] font-extrabold text-white">
+            <span className="accent-gradient flex h-9 w-9 items-center justify-center rounded-xl text-[15px] font-bold">
               ₱
             </span>
             <span>
-              <span className="block text-[15px] font-bold leading-tight tracking-tight text-[#1C1532] sm:text-[16px] dark:text-white">
+              <span className="block text-[15px] font-bold leading-tight tracking-tight text-[#221F30] sm:text-[16px] dark:text-[#ECEBF2]">
                 Budget365
               </span>
-              <span className="hidden text-[11px] font-medium leading-tight text-[#70678A] sm:block dark:text-[#A89EC4]">
+              <span className="hidden text-[11px] font-medium leading-tight text-[#69647C] sm:block dark:text-[#9993AD]">
                 365 Peso Challenge
               </span>
             </span>
@@ -486,31 +486,25 @@ export default function Auth({
       </nav>
 
       {/* Main Centered Split-Card Auth Container */}
-      <main className="mx-auto flex w-full max-w-[940px] flex-1 items-center justify-center px-4 py-7 sm:px-6 sm:py-10">
-        {/* Subtle Razor-Thin Outer Rim */}
-        <div className="auth-shell w-full rounded-[26px] p-[3px]">
-          <div className="auth-form-panel relative grid overflow-hidden rounded-[23px] md:grid-cols-[0.98fr_1.02fr]">
+      <main className="mx-auto flex w-full max-w-[920px] flex-1 items-center justify-center px-4 py-7 sm:px-6 sm:py-10">
+        <div className="auth-shell w-full overflow-hidden rounded-2xl">
+          <div className="auth-form-panel relative grid md:grid-cols-[0.98fr_1.02fr]">
             {/* Left Visual Hero Panel (blends naturally into the right form panel) */}
-            <aside className="relative flex min-h-[240px] flex-col justify-end overflow-hidden bg-[#161322] p-6 pb-8 sm:min-h-[280px] sm:p-7 md:min-h-[560px] md:p-8">
+            <aside className="relative flex min-h-[240px] flex-col justify-end overflow-hidden bg-[#181521] p-6 pb-8 sm:min-h-[280px] sm:p-7 md:min-h-[540px] md:p-8">
               <img
                 src="/login-hero.jpg"
                 alt="Budget365 portrait"
                 className="absolute inset-0 h-full w-full object-cover object-[40%_22%]"
               />
 
-              {/* Harmonious Theme Tint & Bottom Scrim */}
+              {/* Functional Contrast Scrim for Text Legibility */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -left-16 -top-16 h-60 w-60 rounded-full opacity-35 blur-3xl"
-                style={{ background: 'var(--accent-to)' }}
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14121B]/90 via-[#14121B]/32 to-[#14121B]/12"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12101B]/88 via-[#12101B]/30 to-[#12101B]/12"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#12101B]/65 via-[#12101B]/10 to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14121B]/65 via-[#14121B]/12 to-transparent"
               />
 
               {/* Natural Seam Blend into Form Panel */}
@@ -525,11 +519,7 @@ export default function Auth({
 
               {/* Bottom-Left Editorial Copy */}
               <div className="relative z-10">
-                <span className="accent-gradient mb-3 inline-flex h-8 w-8 items-center justify-center rounded-xl text-sm font-extrabold text-[#F6F6FA]">
-                  ₱
-                </span>
-
-                <p className="text-[28px] font-extrabold leading-[1.0] tracking-tight text-[#F6F6FA] drop-shadow-sm sm:text-[32px] md:text-[38px]">
+                <p className="text-[28px] font-bold leading-[1.02] tracking-tight text-[#F6F6FA] sm:text-[32px] md:text-[38px]">
                   Gang
                   <br />
                   Kapatid
@@ -537,15 +527,9 @@ export default function Auth({
                   Lang
                 </p>
 
-                <p className="mt-2.5 max-w-[270px] text-[12px] leading-relaxed text-[#DDDCE8] md:text-[13px]">
+                <p className="mt-2.5 max-w-[270px] text-[12px] leading-relaxed text-[#DCD9E6] md:text-[13px]">
                   OK lang kahit kapatid lang tingin niya sa akin, basta pag-ipon na!
                 </p>
-
-                <div aria-hidden="true" className="mt-4 flex items-center gap-1.5">
-                  <span className="h-[3px] w-7 rounded-full bg-[#F6F6FA]" />
-                  <span className="h-[3px] w-5 rounded-full bg-[#F6F6FA]/35" />
-                  <span className="h-[3px] w-5 rounded-full bg-[#F6F6FA]/35" />
-                </div>
               </div>
             </aside>
 
@@ -554,24 +538,24 @@ export default function Auth({
         {/* SIGN IN VIEW */}
         {view === 'signin' && (
           <section className="w-full">
-            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[32px] dark:text-[#EDEDF4]">
+            <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#221F30] sm:text-[30px] dark:text-[#ECEBF2]">
               Login to Budget365
             </h1>
-            <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
-              Sign in to your 365 Peso Challenge space.
+            <p className="mt-1.5 text-[14px] text-[#69647C] dark:text-[#9993AD]">
+              Sign in to your account.
             </p>
 
-            <form onSubmit={handleSignIn} className="mt-8 space-y-5">
+            <form onSubmit={handleSignIn} className="mt-7 space-y-4">
               {/* Email */}
               <div>
                 <label
                   htmlFor="signin-email"
-                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#36304C] dark:text-[#D9D6E8]"
                 >
                   Email
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <MailIcon />
                   </span>
                   <input
@@ -582,7 +566,7 @@ export default function Auth({
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                    className="auth-input h-[46px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#8D88A1] outline-none sm:h-[48px] dark:placeholder-[#7A748F]"
                   />
                 </div>
               </div>
@@ -591,12 +575,12 @@ export default function Auth({
               <div>
                 <label
                   htmlFor="signin-password"
-                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#36304C] dark:text-[#D9D6E8]"
                 >
                   Password
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <LockIcon />
                   </span>
                   <input
@@ -607,13 +591,13 @@ export default function Auth({
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                    className="auth-input h-[46px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#8D88A1] outline-none sm:h-[48px] dark:placeholder-[#7A748F]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#69647C] transition-colors hover:text-[#221F30] dark:text-[#8E88A3] dark:hover:text-[#ECEBF2]"
                   >
                     <EyeIcon open={showPassword} />
                   </button>
@@ -627,10 +611,10 @@ export default function Auth({
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="accent-checkbox peer h-4 w-4 cursor-pointer appearance-none rounded-[5px] bg-transparent transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-soft)]"
+                        className="accent-checkbox peer h-4 w-4 cursor-pointer appearance-none rounded-[5px] bg-transparent transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-soft)]"
                       />
                       <svg
-                        className="pointer-events-none absolute h-3 w-3 text-white opacity-0 transition-opacity peer-checked:opacity-100"
+                        className="pointer-events-none absolute h-3 w-3 text-[#F6F6FA] opacity-0 transition-opacity peer-checked:opacity-100"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -642,7 +626,7 @@ export default function Auth({
                         <path d="M20 6 9 17l-5-5" />
                       </svg>
                     </span>
-                    <span className="text-[13px] font-medium text-[#5A4F7A] dark:text-[#B8AFD1]">
+                    <span className="text-[13px] font-medium text-[#5D5674] dark:text-[#AAA4BE]">
                       Remember me
                     </span>
                   </label>
@@ -660,7 +644,7 @@ export default function Auth({
               {error && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+                  className="rounded-xl border border-[#C73C50]/25 bg-[#C73C50]/10 px-4 py-3 text-[13px] font-medium text-[#B32E42] dark:text-[#EC8C9B]"
                 >
                   <p>{error}</p>
                   {unconfirmedEmail && (
@@ -683,7 +667,7 @@ export default function Auth({
               {message && (
                 <p
                   role="status"
-                  className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[13px] font-medium text-emerald-700 dark:text-emerald-300"
+                  className="rounded-xl border border-[#2FA67E]/30 bg-[#2FA67E]/10 px-4 py-3 text-[13px] font-medium text-[#1E7C5D] dark:text-[#6AD1AC]"
                 >
                   {message}
                 </p>
@@ -692,21 +676,21 @@ export default function Auth({
               <button
                 type="submit"
                 disabled={loading}
-                className="cta-btn mt-2 flex h-[50px] w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-bold text-white disabled:opacity-60 sm:h-[52px]"
+                className="cta-btn mt-2 flex h-[46px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-semibold disabled:opacity-55 sm:h-[48px]"
               >
                 {loading ? <Spinner /> : <LoginArrowIcon />}
                 <span>{loading ? 'Logging in...' : 'Login'}</span>
               </button>
             </form>
 
-            <p className="mt-7 text-center text-[13px] text-[#70678A] dark:text-[#A89EC4]">
+            <p className="mt-6 text-center text-[13px] text-[#69647C] dark:text-[#9993AD]">
               Don&apos;t have an account?{' '}
               <button
                 type="button"
                 onClick={() => switchView('signup')}
                 className="accent-text font-semibold hover:underline"
               >
-                Create Account
+                Create account
               </button>
             </p>
           </section>
@@ -715,24 +699,24 @@ export default function Auth({
         {/* SIGN UP VIEW */}
         {view === 'signup' && (
           <section className="w-full">
-            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[32px] dark:text-[#EDEDF4]">
-              Create Account
+            <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#221F30] sm:text-[30px] dark:text-[#ECEBF2]">
+              Create account
             </h1>
-            <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
-              Start tracking ₱1 to ₱365 and reach ₱66,795.
+            <p className="mt-1.5 text-[14px] text-[#69647C] tabular-nums dark:text-[#9993AD]">
+              Track ₱1 to ₱365 toward ₱66,795.
             </p>
 
-            <form onSubmit={handleSignUp} className="mt-8 space-y-5">
+            <form onSubmit={handleSignUp} className="mt-6 space-y-4">
               {/* Username */}
               <div>
                 <label
                   htmlFor="signup-username"
-                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#36304C] dark:text-[#D9D6E8]"
                 >
                   Username
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <UserFieldIcon />
                   </span>
                   <input
@@ -745,7 +729,7 @@ export default function Auth({
                     placeholder="Choose a username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                    className="auth-input h-[46px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#8D88A1] outline-none sm:h-[48px] dark:placeholder-[#7A748F]"
                   />
                 </div>
               </div>
@@ -754,12 +738,12 @@ export default function Auth({
               <div>
                 <label
                   htmlFor="signup-email"
-                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#36304C] dark:text-[#D9D6E8]"
                 >
                   Email
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <MailIcon />
                   </span>
                   <input
@@ -770,7 +754,7 @@ export default function Auth({
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                    className="auth-input h-[46px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#8D88A1] outline-none sm:h-[48px] dark:placeholder-[#7A748F]"
                   />
                 </div>
               </div>
@@ -779,12 +763,12 @@ export default function Auth({
               <div>
                 <label
                   htmlFor="signup-password"
-                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#36304C] dark:text-[#D9D6E8]"
                 >
                   Password
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <LockIcon />
                   </span>
                   <input
@@ -793,23 +777,23 @@ export default function Auth({
                     required
                     minLength={6}
                     autoComplete="new-password"
-                    placeholder="Create a password (min. 6 chars)"
+                    placeholder="At least 6 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                    className="auth-input h-[46px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#8D88A1] outline-none sm:h-[48px] dark:placeholder-[#7A748F]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#69647C] transition-colors hover:text-[#221F30] dark:text-[#8E88A3] dark:hover:text-[#ECEBF2]"
                   >
                     <EyeIcon open={showPassword} />
                   </button>
                 </div>
 
                 {password.length > 0 && (
-                  <div className="mt-2.5">
+                  <div className="mt-2">
                     <div className="grid grid-cols-4 gap-1.5">
                       {[1, 2, 3, 4].map((level) => (
                         <div
@@ -817,14 +801,14 @@ export default function Auth({
                           className={`h-1 rounded-full transition-colors ${
                             passwordStrength.score >= level
                               ? passwordStrength.color
-                              : 'bg-[#E5DFF5] dark:bg-white/10'
+                              : 'bg-[#E1DFEC] dark:bg-white/10'
                           }`}
                         />
                       ))}
                     </div>
-                    <p className="mt-1.5 text-[12px] font-medium text-[#7A7194] dark:text-[#9A90B8]">
-                      Password strength:{' '}
-                      <span className="text-[#1C1532] dark:text-white">
+                    <p className="mt-1 text-[11px] font-medium text-[#69647C] dark:text-[#9993AD]">
+                      Strength:{' '}
+                      <span className="text-[#221F30] dark:text-[#ECEBF2]">
                         {passwordStrength.label}
                       </span>
                     </p>
@@ -836,12 +820,12 @@ export default function Auth({
               <div>
                 <label
                   htmlFor="signup-confirm-password"
-                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#36304C] dark:text-[#D9D6E8]"
                 >
-                  Confirm Password
+                  Confirm password
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <ShieldCheckIcon />
                   </span>
                   <input
@@ -850,14 +834,14 @@ export default function Auth({
                     required
                     minLength={6}
                     autoComplete="new-password"
-                    placeholder="Re-enter your password"
+                    placeholder="Re-enter password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className={`auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96] ${
+                    className={`auth-input h-[46px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#8D88A1] outline-none sm:h-[48px] dark:placeholder-[#7A748F] ${
                       passwordsMismatch
-                        ? '!border-red-400/80'
+                        ? '!border-[#C73C50]/80'
                         : passwordsMatch
-                          ? '!border-emerald-400/70'
+                          ? '!border-[#2FA67E]/75'
                           : ''
                     }`}
                   />
@@ -867,18 +851,18 @@ export default function Auth({
                     aria-label={
                       showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#69647C] transition-colors hover:text-[#221F30] dark:text-[#8E88A3] dark:hover:text-[#ECEBF2]"
                   >
                     <EyeIcon open={showConfirmPassword} />
                   </button>
                 </div>
                 {passwordsMismatch && (
-                  <p className="mt-1.5 text-[12px] font-medium text-red-500 dark:text-red-300">
+                  <p className="mt-1 text-[12px] font-medium text-[#C73C50] dark:text-[#EC8C9B]">
                     Passwords do not match
                   </p>
                 )}
                 {passwordsMatch && (
-                  <p className="mt-1.5 text-[12px] font-medium text-emerald-600 dark:text-emerald-300">
+                  <p className="mt-1 text-[12px] font-medium text-[#1E7C5D] dark:text-[#6AD1AC]">
                     Passwords match
                   </p>
                 )}
@@ -887,7 +871,7 @@ export default function Auth({
               {error && (
                 <p
                   role="alert"
-                  className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+                  className="rounded-xl border border-[#C73C50]/25 bg-[#C73C50]/10 px-4 py-3 text-[13px] font-medium text-[#B32E42] dark:text-[#EC8C9B]"
                 >
                   {error}
                 </p>
@@ -896,14 +880,14 @@ export default function Auth({
               <button
                 type="submit"
                 disabled={loading || passwordsMismatch}
-                className="cta-btn mt-2 flex h-[50px] w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-bold text-white disabled:opacity-60 sm:h-[52px]"
+                className="cta-btn mt-2 flex h-[46px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-semibold disabled:opacity-55 sm:h-[48px]"
               >
                 {loading ? <Spinner /> : <UserPlusIcon />}
-                <span>{loading ? 'Creating account...' : 'Create Account'}</span>
+                <span>{loading ? 'Creating account...' : 'Create account'}</span>
               </button>
             </form>
 
-            <p className="mt-7 text-center text-[13px] text-[#70678A] dark:text-[#A89EC4]">
+            <p className="mt-6 text-center text-[13px] text-[#69647C] dark:text-[#9993AD]">
               Already have an account?{' '}
               <button
                 type="button"
@@ -919,23 +903,22 @@ export default function Auth({
         {/* EMAIL CONFIRMATION SENT VIEW */}
         {view === 'verify' && (
           <div className="w-full py-4 text-center">
-            <div className="accent-badge-soft mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ring-[var(--accent-soft)]/35">
-              <MailIcon className="h-7 w-7" />
+            <div className="accent-badge-soft mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl">
+              <MailIcon className="h-6 w-6" />
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#1C1532] dark:text-white">
+            <h1 className="text-[22px] font-bold tracking-tight text-[#221F30] dark:text-[#ECEBF2]">
               Check your email
             </h1>
-            <p className="mt-2.5 text-[14px] leading-relaxed text-[#70678A] dark:text-[#A89EC4]">
-              We sent a confirmation link to{' '}
-              <span className="font-semibold text-[#1C1532] dark:text-white">{email}</span>. Click
-              the link in your inbox to activate your account.
+            <p className="mt-2 text-[14px] leading-relaxed text-[#69647C] dark:text-[#9993AD]">
+              Confirmation link sent to{' '}
+              <span className="font-semibold text-[#221F30] dark:text-[#ECEBF2]">{email}</span>.
             </p>
 
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+                className="mt-4 rounded-xl border border-[#C73C50]/25 bg-[#C73C50]/10 px-4 py-3 text-[13px] font-medium text-[#B32E42] dark:text-[#EC8C9B]"
               >
                 {error}
               </p>
@@ -944,32 +927,32 @@ export default function Auth({
             {message && (
               <p
                 role="status"
-                className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[13px] font-medium text-emerald-700 dark:text-emerald-300"
+                className="mt-4 rounded-xl border border-[#2FA67E]/30 bg-[#2FA67E]/10 px-4 py-3 text-[13px] font-medium text-[#1E7C5D] dark:text-[#6AD1AC]"
               >
                 {message}
               </p>
             )}
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-6 space-y-2.5">
               <button
                 type="button"
                 onClick={() => switchView('signin')}
-                className="cta-btn flex h-[48px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-bold text-white"
+                className="cta-btn flex h-[46px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-semibold"
               >
                 <LoginArrowIcon />
-                <span>Back to Login</span>
+                <span>Back to login</span>
               </button>
               <button
                 type="button"
                 disabled={resending || resendCooldown > 0}
                 onClick={() => handleResendConfirmation(email.trim())}
-                className="stat-box h-[46px] w-full rounded-xl text-[13px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-50 dark:text-[#DDD6FE]"
+                className="stat-box h-[44px] w-full rounded-xl text-[13px] font-semibold text-[#463F5D] transition-colors disabled:opacity-50 dark:text-[#D9D6E8]"
               >
                 {resending
                   ? 'Resending...'
                   : resendCooldown > 0
-                    ? `Resend email in ${resendCooldown}s`
-                    : 'Resend confirmation email'}
+                    ? `Resend in ${resendCooldown}s`
+                    : 'Resend email'}
               </button>
             </div>
           </div>
@@ -978,23 +961,23 @@ export default function Auth({
         {/* FORGOT PASSWORD VIEW */}
         {view === 'forgot' && (
           <section className="w-full">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[30px] dark:text-[#EDEDF4]">
-              Reset Password
+            <h1 className="text-[24px] font-bold leading-tight tracking-tight text-[#221F30] sm:text-[28px] dark:text-[#ECEBF2]">
+              Reset password
             </h1>
-            <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
-              Enter your email and we&apos;ll send you a reset link.
+            <p className="mt-1.5 text-[14px] text-[#69647C] dark:text-[#9993AD]">
+              Enter your email to receive a reset link.
             </p>
 
-            <form onSubmit={handleForgotPassword} className="mt-8 space-y-5">
+            <form onSubmit={handleForgotPassword} className="mt-7 space-y-4">
               <div>
                 <label
                   htmlFor="forgot-email"
-                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#36304C] dark:text-[#D9D6E8]"
                 >
                   Email
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <MailIcon />
                   </span>
                   <input
@@ -1005,7 +988,7 @@ export default function Auth({
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                    className="auth-input h-[46px] w-full rounded-xl pl-11 pr-4 text-[14px] placeholder-[#8D88A1] outline-none sm:h-[48px] dark:placeholder-[#7A748F]"
                   />
                 </div>
               </div>
@@ -1013,7 +996,7 @@ export default function Auth({
               {error && (
                 <p
                   role="alert"
-                  className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+                  className="rounded-xl border border-[#C73C50]/25 bg-[#C73C50]/10 px-4 py-3 text-[13px] font-medium text-[#B32E42] dark:text-[#EC8C9B]"
                 >
                   {error}
                 </p>
@@ -1022,21 +1005,20 @@ export default function Auth({
               <button
                 type="submit"
                 disabled={loading}
-                className="cta-btn flex h-[50px] w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-bold text-white disabled:opacity-60 sm:h-[52px]"
+                className="cta-btn flex h-[46px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-semibold disabled:opacity-55 sm:h-[48px]"
               >
                 {loading ? <Spinner /> : <SendIcon />}
-                <span>{loading ? 'Sending link...' : 'Send Reset Link'}</span>
+                <span>{loading ? 'Sending...' : 'Send reset link'}</span>
               </button>
             </form>
 
-            <p className="mt-7 text-center text-[13px] text-[#70678A] dark:text-[#A89EC4]">
-              Remembered your password?{' '}
+            <p className="mt-6 text-center text-[13px] text-[#69647C] dark:text-[#9993AD]">
               <button
                 type="button"
                 onClick={() => switchView('signin')}
                 className="accent-text font-semibold hover:underline"
               >
-                Back to Login
+                Back to login
               </button>
             </p>
           </section>
@@ -1045,23 +1027,23 @@ export default function Auth({
         {/* RESET LINK SENT VIEW */}
         {view === 'reset-sent' && (
           <div className="w-full py-4 text-center">
-            <div className="accent-badge-soft mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ring-[var(--accent-soft)]/35">
-              <SendIcon className="h-6 w-6" />
+            <div className="accent-badge-soft mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl">
+              <SendIcon className="h-5 w-5" />
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#1C1532] dark:text-white">
+            <h1 className="text-[22px] font-bold tracking-tight text-[#221F30] dark:text-[#ECEBF2]">
               Reset link sent
             </h1>
-            <p className="mt-2.5 text-[14px] leading-relaxed text-[#70678A] dark:text-[#A89EC4]">
+            <p className="mt-2 text-[14px] leading-relaxed text-[#69647C] dark:text-[#9993AD]">
               If an account exists for{' '}
-              <span className="font-semibold text-[#1C1532] dark:text-white">{email}</span>, we sent
-              instructions to reset your password.
+              <span className="font-semibold text-[#221F30] dark:text-[#ECEBF2]">{email}</span>, a
+              reset link is on its way.
             </p>
 
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+                className="mt-4 rounded-xl border border-[#C73C50]/25 bg-[#C73C50]/10 px-4 py-3 text-[13px] font-medium text-[#B32E42] dark:text-[#EC8C9B]"
               >
                 {error}
               </p>
@@ -1070,32 +1052,32 @@ export default function Auth({
             {message && (
               <p
                 role="status"
-                className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[13px] font-medium text-emerald-700 dark:text-emerald-300"
+                className="mt-4 rounded-xl border border-[#2FA67E]/30 bg-[#2FA67E]/10 px-4 py-3 text-[13px] font-medium text-[#1E7C5D] dark:text-[#6AD1AC]"
               >
                 {message}
               </p>
             )}
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-6 space-y-2.5">
               <button
                 type="button"
                 onClick={() => switchView('signin')}
-                className="cta-btn flex h-[48px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-bold text-white"
+                className="cta-btn flex h-[46px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-semibold"
               >
                 <LoginArrowIcon />
-                <span>Back to Login</span>
+                <span>Back to login</span>
               </button>
               <button
                 type="button"
                 disabled={resending || resendCooldown > 0}
                 onClick={handleResendReset}
-                className="stat-box h-[46px] w-full rounded-xl text-[13px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-50 dark:text-[#DDD6FE]"
+                className="stat-box h-[44px] w-full rounded-xl text-[13px] font-semibold text-[#463F5D] transition-colors disabled:opacity-50 dark:text-[#D9D6E8]"
               >
                 {resending
                   ? 'Resending...'
                   : resendCooldown > 0
-                    ? `Resend link in ${resendCooldown}s`
-                    : 'Resend reset email'}
+                    ? `Resend in ${resendCooldown}s`
+                    : 'Resend email'}
               </button>
             </div>
           </div>
@@ -1104,23 +1086,23 @@ export default function Auth({
         {/* PASSWORD RECOVERY VIEW */}
         {view === 'recovery' && (
           <section className="w-full">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-[#221E33] sm:text-[30px] dark:text-[#EDEDF4]">
-              New Password
+            <h1 className="text-[24px] font-bold leading-tight tracking-tight text-[#221F30] sm:text-[28px] dark:text-[#ECEBF2]">
+              New password
             </h1>
-            <p className="mt-2 text-[15px] text-[#70678A] dark:text-[#A89EC4]">
-              Choose a strong new password for your account.
+            <p className="mt-1.5 text-[14px] text-[#69647C] dark:text-[#9993AD]">
+              Enter a new password for your account.
             </p>
 
-            <form onSubmit={handleUpdatePassword} className="mt-8 space-y-5">
+            <form onSubmit={handleUpdatePassword} className="mt-7 space-y-4">
               <div>
                 <label
                   htmlFor="recovery-password"
-                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#36304C] dark:text-[#D9D6E8]"
                 >
-                  New Password
+                  New password
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <LockIcon />
                   </span>
                   <input
@@ -1129,16 +1111,16 @@ export default function Auth({
                     required
                     minLength={6}
                     autoComplete="new-password"
-                    placeholder="Enter new password (min. 6 chars)"
+                    placeholder="At least 6 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96]"
+                    className="auth-input h-[46px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#8D88A1] outline-none sm:h-[48px] dark:placeholder-[#7A748F]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#69647C] transition-colors hover:text-[#221F30] dark:text-[#8E88A3] dark:hover:text-[#ECEBF2]"
                   >
                     <EyeIcon open={showPassword} />
                   </button>
@@ -1148,12 +1130,12 @@ export default function Auth({
               <div>
                 <label
                   htmlFor="recovery-confirm-password"
-                  className="mb-2 block text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#36304C] dark:text-[#D9D6E8]"
                 >
-                  Confirm New Password
+                  Confirm new password
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <ShieldCheckIcon />
                   </span>
                   <input
@@ -1165,11 +1147,11 @@ export default function Auth({
                     placeholder="Re-enter new password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className={`auth-input h-[50px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#948CAE] outline-none sm:h-[52px] dark:placeholder-[#776D96] ${
+                    className={`auth-input h-[46px] w-full rounded-xl pl-11 pr-11 text-[14px] placeholder-[#8D88A1] outline-none sm:h-[48px] dark:placeholder-[#7A748F] ${
                       passwordsMismatch
-                        ? '!border-red-400/80'
+                        ? '!border-[#C73C50]/80'
                         : passwordsMatch
-                          ? '!border-emerald-400/70'
+                          ? '!border-[#2FA67E]/75'
                           : ''
                     }`}
                   />
@@ -1179,13 +1161,13 @@ export default function Auth({
                     aria-label={
                       showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#847A9E] transition-colors hover:text-[#1C1532] dark:text-[#8E84AD] dark:hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#69647C] transition-colors hover:text-[#221F30] dark:text-[#8E88A3] dark:hover:text-[#ECEBF2]"
                   >
                     <EyeIcon open={showConfirmPassword} />
                   </button>
                 </div>
                 {passwordsMismatch && (
-                  <p className="mt-1.5 text-[12px] font-medium text-red-500 dark:text-red-300">
+                  <p className="mt-1 text-[12px] font-medium text-[#C73C50] dark:text-[#EC8C9B]">
                     Passwords do not match
                   </p>
                 )}
@@ -1194,7 +1176,7 @@ export default function Auth({
               {error && (
                 <p
                   role="alert"
-                  className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-600 dark:text-red-300"
+                  className="rounded-xl border border-[#C73C50]/25 bg-[#C73C50]/10 px-4 py-3 text-[13px] font-medium text-[#B32E42] dark:text-[#EC8C9B]"
                 >
                   {error}
                 </p>
@@ -1203,10 +1185,10 @@ export default function Auth({
               <button
                 type="submit"
                 disabled={loading || passwordsMismatch}
-                className="cta-btn flex h-[50px] w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-bold text-white disabled:opacity-60 sm:h-[52px]"
+                className="cta-btn flex h-[46px] w-full items-center justify-center gap-2 rounded-xl text-[14px] font-semibold disabled:opacity-55 sm:h-[48px]"
               >
                 {loading ? <Spinner /> : <ShieldCheckIcon />}
-                <span>{loading ? 'Updating password...' : 'Update Password'}</span>
+                <span>{loading ? 'Updating...' : 'Update password'}</span>
               </button>
             </form>
           </section>

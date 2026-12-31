@@ -74,10 +74,10 @@ const RANDOM_RANGES = [
 ]
 
 const MILESTONES = [
-  { pct: 100, badge: '100% Complete', title: 'Challenge Complete!' },
-  { pct: 75, badge: '75% Milestone', title: 'Almost There!' },
-  { pct: 50, badge: '50% Milestone', title: 'Halfway There!' },
-  { pct: 25, badge: '25% Milestone', title: 'Strong Start!' },
+  { pct: 100, badge: '100% complete', title: 'Challenge complete' },
+  { pct: 75, badge: '75% milestone', title: 'Three-quarters done' },
+  { pct: 50, badge: '50% milestone', title: 'Halfway there' },
+  { pct: 25, badge: '25% milestone', title: 'First quarter done' },
 ]
 
 const CONFETTI_COLORS = ['#855EEB', '#9F82F0', '#52BD99', '#E39A30', '#447EE0', '#E34F6D']
@@ -454,8 +454,8 @@ export default function App() {
             })
           } else if (completedMonth) {
             setMilestone({
-              badge: `${targetMonth.name} Complete`,
-              title: 'Congratulations!',
+              badge: `${targetMonth.name} complete`,
+              title: `${targetMonth.name} finished`,
               amount: targetMonth.totalAmount,
               subtext: `${targetMonth.days} of ${targetMonth.days} days completed`,
             })
@@ -474,7 +474,7 @@ export default function App() {
               showToast({
                 type: 'saved',
                 amount: formatPeso(amount),
-                title: 'Saved!',
+                title: 'saved',
                 badge: `${nextDays}/365`,
               })
             }
@@ -640,7 +640,7 @@ export default function App() {
 
   function openRandomPicker() {
     if (stats.daysLeft === 0) {
-      showToast('All 365 boxes are already saved!')
+      showToast('All 365 boxes saved.')
       return
     }
     setRandomModalOpen(true)
@@ -726,7 +726,7 @@ export default function App() {
       setSession((prev) => (prev ? { ...prev, user: data.user } : prev))
     }
     setEditUsernameOpen(false)
-    showToast(`Username updated to ${trimmed}!`)
+    showToast(`Username updated to ${trimmed}`)
   }
 
   async function handleChangeAccent(nextAccent) {
@@ -770,16 +770,14 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div className="app-bg flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-[#1C1532] dark:text-[#F7F5FF]">
-        <div className="relative flex h-14 w-14 items-center justify-center">
-          <div className="absolute inset-0 animate-spin rounded-2xl border-2 border-[var(--accent-soft)]/25 border-t-[var(--accent-from)]" />
-          <div className="accent-gradient flex h-10 w-10 items-center justify-center rounded-xl text-lg font-extrabold text-white">
+      <div className="app-bg flex min-h-screen flex-col items-center justify-center gap-3 px-5 text-[#221F30] dark:text-[#ECEBF2]">
+        <div className="relative flex h-12 w-12 items-center justify-center">
+          <div className="absolute inset-0 animate-spin rounded-xl border-2 border-[var(--accent-soft)]/25 border-t-[var(--accent-to)]" />
+          <div className="accent-gradient flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold">
             ₱
           </div>
         </div>
-        <p className="text-xs font-medium tracking-wide text-[#70678A] dark:text-[#A89EC4]">
-          Loading your savings...
-        </p>
+        <p className="text-xs font-medium text-[#69647C] dark:text-[#9993AD]">Loading...</p>
       </div>
     )
   }
@@ -793,15 +791,15 @@ export default function App() {
         isRecovery={isPasswordRecovery}
         onRecoveryComplete={() => {
           setIsPasswordRecovery(false)
-          showToast('Password updated!')
+          showToast('Password updated')
         }}
       />
     )
   }
 
   return (
-    <div className="app-bg min-h-screen text-[#221E33] dark:text-[#EDEDF4]">
-      {/* Sticky Minimal Glass Navbar */}
+    <div className="app-bg min-h-screen text-[#221F30] dark:text-[#ECEBF2]">
+      {/* Sticky Minimal Navbar */}
       <Navbar
         username={displayUsername}
         email={session?.user?.email ?? ''}
@@ -816,10 +814,10 @@ export default function App() {
       <div className="mx-auto w-full max-w-[540px] px-4 pt-6 pb-28 sm:max-w-[680px] sm:px-6 sm:pt-7 md:max-w-[820px] lg:max-w-[1120px] lg:px-8 lg:pt-8 lg:pb-12">
         {/* Personal Greeting + Year */}
         <header className="mb-5 flex items-center justify-between gap-3 sm:mb-6">
-          <h1 className="min-w-0 truncate text-[19px] font-extrabold tracking-tight text-[#221E33] sm:text-[25px] lg:text-[27px] dark:text-[#EDEDF4]">
+          <h1 className="min-w-0 truncate text-[20px] font-bold tracking-tight text-[#221F30] sm:text-[24px] lg:text-[26px] dark:text-[#ECEBF2]">
             Ipon na, <span className="accent-text">{displayUsername}</span>!
           </h1>
-          <span className="stat-box inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold text-[#3B3156] tabular-nums sm:px-3.5 sm:text-[13px] dark:text-[#E5E0F5]">
+          <span className="stat-box inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-semibold text-[#463F5D] tabular-nums sm:px-3 dark:text-[#C5C2D6]">
             <CalendarIcon className="accent-text h-3.5 w-3.5" />
             <span>Year {CURRENT_YEAR}</span>
           </span>
@@ -828,58 +826,58 @@ export default function App() {
         {/* Responsive Content: Stacked on Mobile/Tablet, Sticky Sidebar + Grid on Desktop */}
         <div className="lg:grid lg:grid-cols-[330px_1fr] lg:items-start lg:gap-8 xl:grid-cols-[350px_1fr]">
           {/* Hero Summary Card + Desktop CTA */}
-          <aside className="mb-5 lg:sticky lg:top-24 lg:mb-0">
+          <aside className="mb-6 lg:sticky lg:top-24 lg:mb-0">
             {boxesLoading ? (
               <section
                 aria-label="Loading savings summary"
                 aria-busy="true"
-                className="hero-card rounded-[24px] p-5 sm:p-6"
+                className="hero-card rounded-2xl p-5 sm:p-6"
               >
-                <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#70678A] dark:text-[#A89EC4]">
+                <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#69647C] dark:text-[#9993AD]">
                   <WalletIcon className="accent-text h-4 w-4" />
-                  <span>Total Saved</span>
+                  <span>Total saved</span>
                 </p>
-                <div className="skeleton mt-2 h-[42px] w-44 rounded-xl" />
-                <div className="skeleton mt-2 h-4 w-24 rounded-lg" />
+                <div className="skeleton mt-2 h-[42px] w-44 rounded-lg" />
+                <div className="skeleton mt-2 h-4 w-24 rounded-md" />
 
-                <div className="progress-track mt-5 h-[7px] w-full overflow-hidden rounded-full">
+                <div className="progress-track mt-5 h-[6px] w-full overflow-hidden rounded-full">
                   <div className="skeleton h-full w-full rounded-full" />
                 </div>
 
-                <div className="skeleton mt-3 h-3.5 w-36 rounded-lg" />
+                <div className="skeleton mt-3 h-3.5 w-36 rounded-md" />
 
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="stat-box rounded-2xl px-3 py-3 text-center">
-                    <div className="skeleton mx-auto h-5 w-20 rounded-lg" />
-                    <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
+                  <div className="stat-box rounded-xl px-3 py-3 text-center">
+                    <div className="skeleton mx-auto h-5 w-20 rounded-md" />
+                    <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-medium text-[#69647C] dark:text-[#9993AD]">
                       <TargetIcon className="accent-text h-3 w-3" />
                       <span>Remaining</span>
                     </p>
                   </div>
-                  <div className="stat-box rounded-2xl px-3 py-3 text-center">
-                    <div className="skeleton mx-auto h-5 w-12 rounded-lg" />
-                    <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
+                  <div className="stat-box rounded-xl px-3 py-3 text-center">
+                    <div className="skeleton mx-auto h-5 w-12 rounded-md" />
+                    <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-medium text-[#69647C] dark:text-[#9993AD]">
                       <CalendarIcon className="accent-text h-3 w-3" />
-                      <span>days left</span>
+                      <span>Days left</span>
                     </p>
                   </div>
                 </div>
               </section>
             ) : (
-              <section className="hero-card rounded-[24px] p-5 sm:p-6">
-                <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#70678A] dark:text-[#A89EC4]">
+              <section className="hero-card rounded-2xl p-5 sm:p-6">
+                <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#69647C] dark:text-[#9993AD]">
                   <WalletIcon className="accent-text h-4 w-4" />
-                  <span>Total Saved</span>
+                  <span>Total saved</span>
                 </p>
-                <div className="mt-1 text-[38px] font-extrabold leading-tight tracking-tight text-[#221E33] tabular-nums dark:text-[#EDEDF4]">
+                <div className="mt-1 text-[36px] font-bold leading-tight tracking-tight text-[#221F30] tabular-nums sm:text-[38px] dark:text-[#ECEBF2]">
                   {formatPeso(animatedTotalSaved)}
                 </div>
-                <p className="mt-0.5 text-[13px] font-medium text-[#7A7194] dark:text-[#968CB5]">
+                <p className="mt-0.5 text-[13px] font-medium text-[#69647C] tabular-nums dark:text-[#9993AD]">
                   of ₱66,795
                 </p>
 
                 <div
-                  className="progress-track mt-4 h-[7px] w-full overflow-hidden rounded-full"
+                  className="progress-track mt-4 h-[6px] w-full overflow-hidden rounded-full"
                   role="progressbar"
                   aria-valuenow={Number(stats.pct.toFixed(1))}
                   aria-valuemin={0}
@@ -892,31 +890,29 @@ export default function App() {
                   />
                 </div>
 
-                <p className="mt-2.5 text-[12px] font-medium text-[#7A7194] tabular-nums dark:text-[#9B91BA]">
-                  <span className="accent-text font-semibold">
-                    {animatedPct.toFixed(1)}%
-                  </span>
-                  <span className="mx-1">•</span>
+                <p className="mt-2.5 text-[12px] font-medium text-[#69647C] tabular-nums dark:text-[#9993AD]">
+                  <span className="accent-text font-semibold">{animatedPct.toFixed(1)}%</span>
+                  <span className="mx-1.5">•</span>
                   <span>{animatedDaysDone} of 365 days</span>
                 </p>
 
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="stat-box rounded-2xl px-3 py-3 text-center">
-                    <p className="text-[16px] font-bold text-[#221E33] tabular-nums dark:text-[#EDEDF4]">
+                  <div className="stat-box rounded-xl px-3 py-3 text-center">
+                    <p className="text-[16px] font-semibold text-[#221F30] tabular-nums dark:text-[#ECEBF2]">
                       {formatPeso(animatedRemaining)}
                     </p>
-                    <p className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
+                    <p className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-[#69647C] dark:text-[#9993AD]">
                       <TargetIcon className="accent-text h-3 w-3" />
                       <span>Remaining</span>
                     </p>
                   </div>
-                  <div className="stat-box rounded-2xl px-3 py-3 text-center">
-                    <p className="text-[16px] font-bold text-[#221E33] tabular-nums dark:text-[#EDEDF4]">
+                  <div className="stat-box rounded-xl px-3 py-3 text-center">
+                    <p className="text-[16px] font-semibold text-[#221F30] tabular-nums dark:text-[#ECEBF2]">
                       {animatedDaysLeft}
                     </p>
-                    <p className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-[#7B7296] dark:text-[#9A90B8]">
+                    <p className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-[#69647C] dark:text-[#9993AD]">
                       <CalendarIcon className="accent-text h-3 w-3" />
-                      <span>days left</span>
+                      <span>Days left</span>
                     </p>
                   </div>
                 </div>
@@ -928,17 +924,17 @@ export default function App() {
               type="button"
               disabled={boxesLoading}
               onClick={openRandomPicker}
-              className="cta-btn mt-4 hidden w-full items-center justify-center gap-2 rounded-[16px] py-3.5 text-[14px] font-semibold text-white disabled:opacity-60 lg:flex"
+              className="cta-btn mt-3 hidden w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold disabled:opacity-55 lg:flex"
             >
               {boxesLoading ? (
                 <>
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  <span>Syncing boxes...</span>
+                  <span>Loading...</span>
                 </>
               ) : stats.daysLeft === 0 ? (
                 <>
                   <TrophyIcon />
-                  <span>Challenge Complete!</span>
+                  <span>Challenge complete</span>
                 </>
               ) : (
                 <>
@@ -952,16 +948,16 @@ export default function App() {
           {/* Search Bar + Filter Toggle + Responsive Peso Grid */}
           <main aria-busy={boxesLoading} className="min-w-0">
             {/* Compact Inline Search & Filter Bar */}
-            <div className="mb-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <form onSubmit={handleSearchSubmit} className="flex-1">
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                     <svg
                       className="h-4 w-4"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="2.1"
+                      strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
@@ -976,27 +972,27 @@ export default function App() {
                     disabled={boxesLoading}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value.replace(/[^\d]/g, '').slice(0, 3))}
-                    placeholder="Find a box (1–365)..."
+                    placeholder="Find box (1–365)"
                     aria-label="Search peso box number"
-                    className="auth-input h-[44px] w-full rounded-[14px] pl-10 pr-16 text-[13px] font-medium placeholder-[#948CAE] outline-none disabled:opacity-60 dark:placeholder-[#776D96]"
+                    className="auth-input h-[42px] w-full rounded-xl pl-10 pr-16 text-[13px] font-medium placeholder-[#8D88A1] outline-none disabled:opacity-60 dark:placeholder-[#7A748F]"
                   />
                   {trimmedQuery && (
                     <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-[#7A7194] tabular-nums dark:text-[#9A90B8]">
+                      <span className="text-[11px] font-semibold text-[#69647C] tabular-nums dark:text-[#9993AD]">
                         {visibleBoxes.length}
                       </span>
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="Clear search"
-                        className="accent-badge-soft flex h-6 w-6 items-center justify-center rounded-full transition-opacity hover:opacity-85"
+                        className="accent-badge-soft flex h-6 w-6 items-center justify-center rounded-md transition-opacity hover:opacity-80"
                       >
                         <svg
                           className="h-3.5 w-3.5"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="2.4"
+                          strokeWidth="2.2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           aria-hidden="true"
@@ -1012,7 +1008,7 @@ export default function App() {
               <div
                 role="tablist"
                 aria-label="Filter boxes"
-                className="stat-box grid h-[44px] grid-cols-3 gap-1 rounded-[14px] p-1 sm:w-[258px] sm:shrink-0"
+                className="stat-box grid h-[42px] grid-cols-3 gap-1 rounded-xl p-1 sm:w-[252px] sm:shrink-0"
               >
                 {FILTER_MODES.map((mode) => {
                   const active = filterMode === mode.id
@@ -1024,10 +1020,10 @@ export default function App() {
                       disabled={boxesLoading}
                       aria-selected={active}
                       onClick={() => setFilterMode(mode.id)}
-                      className={`flex items-center justify-center gap-1 rounded-[10px] text-[12px] font-semibold transition-all disabled:opacity-50 ${
+                      className={`flex items-center justify-center gap-1 rounded-lg text-[12px] font-semibold transition-colors disabled:opacity-50 ${
                         active
                           ? 'accent-pill-active'
-                          : 'text-[#70678A] hover:text-[#1C1532] dark:text-[#A89EC4] dark:hover:text-white'
+                          : 'text-[#69647C] hover:text-[#221F30] dark:text-[#9993AD] dark:hover:text-[#ECEBF2]'
                       }`}
                     >
                       {mode.id === 'all' && <GridIcon className="h-3 w-3" />}
@@ -1043,22 +1039,22 @@ export default function App() {
             {/* Choose a Month Selector (Symmetric Grid: 4x3 Mobile, 6x2 Tablet/Desktop) */}
             <div className="mb-6">
               <div className="mb-2.5 flex items-center justify-between gap-2">
-                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[#2E2447] dark:text-[#E5E0F5]">
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[#36304C] dark:text-[#D9D6E8]">
                   <CalendarIcon className="accent-text h-3.5 w-3.5" />
-                  <span>Choose a month</span>
+                  <span>Month</span>
                 </p>
                 <button
                   type="button"
                   disabled={boxesLoading}
                   aria-pressed={selectedMonth === 'all'}
                   onClick={() => setSelectedMonth('all')}
-                  className={`rounded-full px-3.5 py-1 text-[12px] font-semibold transition-all disabled:opacity-50 ${
+                  className={`rounded-lg px-3 py-1 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
                     selectedMonth === 'all'
                       ? 'accent-pill-active'
-                      : 'stat-box text-[#5D527C] hover:border-[var(--accent-soft)] hover:text-[#1C1532] dark:text-[#B8AFD1] dark:hover:text-white'
+                      : 'stat-box text-[#5D5674] hover:text-[#221F30] dark:text-[#AAA4BE] dark:hover:text-[#ECEBF2]'
                   }`}
                 >
-                  All Months
+                  All months
                 </button>
               </div>
               <div
@@ -1076,18 +1072,18 @@ export default function App() {
                       disabled={boxesLoading}
                       aria-selected={active}
                       onClick={() => setSelectedMonth(month.id)}
-                      className={`inline-flex h-9 w-full items-center justify-center gap-1 rounded-xl text-[12px] font-semibold transition-all disabled:opacity-50 ${
+                      className={`inline-flex h-9 w-full items-center justify-center gap-1 rounded-xl text-[12px] font-semibold transition-colors disabled:opacity-50 ${
                         active
                           ? 'accent-pill-active'
                           : month.isComplete
-                            ? 'border border-emerald-400/35 bg-emerald-500/12 text-emerald-700 hover:border-emerald-400/60 dark:text-emerald-300'
-                            : 'stat-box text-[#5D527C] hover:border-[var(--accent-soft)] hover:text-[#1C1532] dark:text-[#B8AFD1] dark:hover:text-white'
+                            ? 'border border-[#2FA67E]/35 bg-[#2FA67E]/12 text-[#1E7C5D] hover:border-[#2FA67E]/55 dark:text-[#6AD1AC]'
+                            : 'stat-box text-[#5D5674] hover:text-[#221F30] dark:text-[#AAA4BE] dark:hover:text-[#ECEBF2]'
                       }`}
                     >
                       <span>{month.short}</span>
                       {month.isComplete && (
                         <CheckIcon
-                          className={`h-3 w-3 ${active ? 'text-white' : 'text-emerald-500 dark:text-emerald-300'}`}
+                          className={`h-3 w-3 ${active ? 'text-[#F6F6FA]' : 'text-[#2FA67E] dark:text-[#6AD1AC]'}`}
                         />
                       )}
                     </button>
@@ -1100,10 +1096,10 @@ export default function App() {
               <div className="space-y-6">
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <div className="skeleton h-5 w-24 rounded-lg" />
-                    <div className="skeleton h-3.5 w-24 rounded-lg" />
+                    <div className="skeleton h-5 w-24 rounded-md" />
+                    <div className="skeleton h-3.5 w-24 rounded-md" />
                   </div>
-                  <div className="progress-track mb-3.5 h-[5px] w-full overflow-hidden rounded-full">
+                  <div className="progress-track mb-3.5 h-[4px] w-full overflow-hidden rounded-full">
                     <div className="skeleton h-full w-full rounded-full" />
                   </div>
                   <div className="grid grid-cols-5 gap-2 sm:grid-cols-7 sm:gap-2.5">
@@ -1111,20 +1107,20 @@ export default function App() {
                       <div
                         key={idx}
                         style={{ animationDelay: `${(idx % 7) * 60}ms` }}
-                        className="skeleton h-[54px] rounded-[14px] border border-[var(--accent-soft)]/10 sm:h-[60px]"
+                        className="skeleton h-[54px] rounded-xl sm:h-[58px]"
                       />
                     ))}
                   </div>
                 </div>
               </div>
             ) : visibleMonthSections.length === 0 ? (
-              <div className="hero-card flex flex-col items-center justify-center rounded-[20px] px-5 py-10 text-center">
-                <p className="text-sm font-semibold text-[#1C1532] dark:text-white">
+              <div className="hero-card flex flex-col items-center justify-center rounded-2xl px-5 py-10 text-center">
+                <p className="text-sm font-semibold text-[#221F30] dark:text-[#ECEBF2]">
                   {trimmedQuery
-                    ? `No box found for "${trimmedQuery}"`
+                    ? `No box matches "${trimmedQuery}"`
                     : filterMode === 'saved'
-                      ? 'No saved boxes in this view'
-                      : 'All boxes in this view are saved!'}
+                      ? 'No saved boxes yet'
+                      : 'All boxes in this view are saved'}
                 </p>
                 <button
                   type="button"
@@ -1133,9 +1129,9 @@ export default function App() {
                     setFilterMode('all')
                     setSelectedMonth('all')
                   }}
-                  className="stat-box accent-text mt-4 rounded-xl px-4 py-2 text-xs font-semibold transition-colors hover:border-[var(--accent-soft)]"
+                  className="stat-box accent-text mt-4 rounded-xl px-4 py-2 text-xs font-semibold transition-colors"
                 >
-                  Show all boxes
+                  Reset filters
                 </button>
               </div>
             ) : (
@@ -1146,34 +1142,32 @@ export default function App() {
                       <div className="flex items-center gap-2">
                         <h2
                           id={`month-heading-${month.id}`}
-                          className="text-[18px] font-bold tracking-tight text-[#221E33] dark:text-[#EDEDF4]"
+                          className="text-[16px] font-semibold tracking-tight text-[#221F30] sm:text-[17px] dark:text-[#ECEBF2]"
                         >
                           {month.name}
                         </h2>
                         {month.isComplete && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#2FA67E]/14 px-1.5 py-0.5 text-[10px] font-semibold text-[#1E7C5D] dark:text-[#6AD1AC]">
                             <CheckIcon className="h-2.5 w-2.5" />
                             <span>Done</span>
                           </span>
                         )}
                       </div>
                       <span
-                        className={`text-[12px] font-semibold tabular-nums ${
+                        className={`text-[12px] font-medium tabular-nums ${
                           month.isComplete
-                            ? 'text-emerald-600 dark:text-emerald-300'
-                            : 'text-[#7A7194] dark:text-[#9A90B8]'
+                            ? 'text-[#1E7C5D] dark:text-[#6AD1AC]'
+                            : 'text-[#69647C] dark:text-[#9993AD]'
                         }`}
                       >
-                        {month.savedCount}/{month.days} completed
+                        {month.savedCount}/{month.days}
                       </span>
                     </div>
 
-                    <div className="progress-track mt-2 mb-3.5 h-[5px] w-full overflow-hidden rounded-full">
+                    <div className="progress-track mt-2 mb-3 h-[4px] w-full overflow-hidden rounded-full">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          month.isComplete
-                            ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 shadow-[0_0_10px_rgba(52,211,153,0.55)]'
-                            : 'progress-fill'
+                        className={`h-full rounded-full transition-all duration-200 ${
+                          month.isComplete ? 'bg-[#2FA67E]' : 'progress-fill'
                         }`}
                         style={{ width: `${month.pct}%` }}
                       />
@@ -1197,17 +1191,17 @@ export default function App() {
                             aria-pressed={isSaved}
                             aria-label={`₱${amount} ${isSaved ? 'saved' : 'unsaved'}`}
                             onClick={() => requestToggleBox(amount)}
-                            className={`peso-tile flex h-[54px] flex-col items-center justify-center rounded-[14px] text-[12px] font-semibold tabular-nums select-none sm:h-[60px] ${
+                            className={`peso-tile flex h-[54px] flex-col items-center justify-center rounded-xl text-[12px] font-semibold tabular-nums select-none sm:h-[58px] ${
                               isSaved ? 'peso-tile-saved' : 'peso-tile-unsaved'
                             } ${isHighlighted ? 'peso-tile-highlight' : ''}`}
                           >
                             {isSaved && (
                               <svg
-                                className="mb-0.5 h-3.5 w-3.5 text-white"
+                                className="mb-0.5 h-3.5 w-3.5 text-[#F6F6FA]"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2.8"
+                                strokeWidth="2.6"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
@@ -1229,23 +1223,23 @@ export default function App() {
       </div>
 
       {/* Fixed Bottom CTA on Mobile & Tablet */}
-      <div className="bottom-fade pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-6 pt-8 lg:hidden">
+      <div className="bottom-fade pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-5 pt-8 lg:hidden">
         <div className="mx-auto w-full max-w-[540px] px-4 sm:max-w-[680px] sm:px-6 md:max-w-[820px]">
           <button
             type="button"
             disabled={boxesLoading}
             onClick={openRandomPicker}
-            className="cta-btn pointer-events-auto flex w-full items-center justify-center gap-2 rounded-[16px] py-3.5 text-[14px] font-semibold text-white disabled:opacity-60"
+            className="cta-btn pointer-events-auto flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[14px] font-semibold disabled:opacity-55"
           >
             {boxesLoading ? (
               <>
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                <span>Syncing boxes...</span>
+                <span>Loading...</span>
               </>
             ) : stats.daysLeft === 0 ? (
               <>
                 <TrophyIcon />
-                <span>Challenge Complete!</span>
+                <span>Challenge complete</span>
               </>
             ) : (
               <>
@@ -1266,22 +1260,22 @@ export default function App() {
           onClick={() => {
             if (!savingUsername) setEditUsernameOpen(false)
           }}
-          className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0814]/70 p-5 backdrop-blur-sm"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#12101B]/60 p-5 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="hero-card w-full max-w-[340px] rounded-[24px] p-6"
+            className="hero-card w-full max-w-[340px] rounded-2xl p-6"
           >
             <h2
               id="edit-username-title"
-              className="text-center text-[18px] font-bold text-[#1C1532] dark:text-white"
+              className="text-center text-[17px] font-semibold text-[#221F30] dark:text-[#ECEBF2]"
             >
-              Edit Username
+              Edit username
             </h2>
 
             <form onSubmit={handleSaveUsername} className="mt-5 space-y-4">
               <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#847A9E] dark:text-[#8E84AD]">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#69647C] dark:text-[#8E88A3]">
                   <UserIcon className="h-[18px] w-[18px]" />
                 </span>
                 <input
@@ -1292,9 +1286,9 @@ export default function App() {
                   maxLength={24}
                   value={usernameInput}
                   onChange={(e) => setUsernameInput(e.target.value)}
-                  placeholder="Enter your username"
+                  placeholder="Enter username"
                   aria-label="Username"
-                  className="auth-input h-[48px] w-full rounded-xl pl-11 pr-4 text-[14px] font-medium placeholder-[#948CAE] outline-none dark:placeholder-[#776D96]"
+                  className="auth-input h-[46px] w-full rounded-xl pl-11 pr-4 text-[14px] font-medium placeholder-[#8D88A1] outline-none dark:placeholder-[#7A748F]"
                 />
               </div>
 
@@ -1302,16 +1296,16 @@ export default function App() {
                 <button
                   type="submit"
                   disabled={savingUsername || usernameInput.trim().length < 2}
-                  className="cta-btn flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold text-white disabled:opacity-50"
+                  className="cta-btn flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold disabled:opacity-50"
                 >
                   <CheckIcon className="h-4 w-4" />
-                  <span>{savingUsername ? 'Saving...' : 'Save Username'}</span>
+                  <span>{savingUsername ? 'Saving...' : 'Save'}</span>
                 </button>
                 <button
                   type="button"
                   disabled={savingUsername}
                   onClick={() => setEditUsernameOpen(false)}
-                  className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-50 dark:text-[#DDD6FE]"
+                  className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#463F5D] transition-colors disabled:opacity-50 dark:text-[#D9D6E8]"
                 >
                   Cancel
                 </button>
@@ -1330,37 +1324,24 @@ export default function App() {
           onClick={() => {
             if (!signingOut) setConfirmSignOut(false)
           }}
-          className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0814]/70 p-5 backdrop-blur-sm"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#12101B]/60 p-5 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="hero-card w-full max-w-[330px] rounded-[24px] p-6 text-center"
+            className="hero-card w-full max-w-[320px] rounded-2xl p-6 text-center"
           >
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/25 bg-red-500/12 text-red-500 dark:text-red-300">
-              <svg
-                className="h-6 w-6"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#C73C50]/25 bg-[#C73C50]/10 text-[#C73C50] dark:text-[#EC7F90]">
+              <LogoutIcon className="h-5 w-5" />
             </div>
 
             <h2
               id="confirm-signout-title"
-              className="text-[18px] font-bold text-[#1C1532] dark:text-white"
+              className="text-[17px] font-semibold text-[#221F30] dark:text-[#ECEBF2]"
             >
               Log out of Budget365?
             </h2>
 
-            <div className="mt-6 flex flex-col gap-2">
+            <div className="mt-5 flex flex-col gap-2">
               <button
                 type="button"
                 disabled={signingOut}
@@ -1368,13 +1349,13 @@ export default function App() {
                 className="danger-btn flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold disabled:opacity-60"
               >
                 <LogoutIcon className="h-4 w-4" />
-                <span>{signingOut ? 'Logging out...' : 'Yes, Logout'}</span>
+                <span>{signingOut ? 'Logging out...' : 'Log out'}</span>
               </button>
               <button
                 type="button"
                 disabled={signingOut}
                 onClick={() => setConfirmSignOut(false)}
-                className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-50 dark:text-[#DDD6FE]"
+                className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#463F5D] transition-colors disabled:opacity-50 dark:text-[#D9D6E8]"
               >
                 Cancel
               </button>
@@ -1390,35 +1371,35 @@ export default function App() {
           aria-modal="true"
           aria-labelledby="confirm-toggle-title"
           onClick={() => setPendingToggle(null)}
-          className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0814]/70 p-5 backdrop-blur-sm"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#12101B]/60 p-5 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="hero-card w-full max-w-[330px] rounded-[24px] p-6 text-center"
+            className="hero-card w-full max-w-[320px] rounded-2xl p-6 text-center"
           >
             <p
               id="confirm-toggle-title"
-              className={`text-[12px] font-semibold uppercase tracking-wider ${
+              className={`text-[11px] font-semibold uppercase tracking-wider ${
                 pendingToggle.action === 'save'
                   ? 'accent-text'
-                  : 'text-red-500 dark:text-red-400'
+                  : 'text-[#C73C50] dark:text-[#EC7F90]'
               }`}
             >
-              {pendingToggle.action === 'save' ? 'Confirm Savings' : 'Remove Saved Box'}
+              {pendingToggle.action === 'save' ? 'Confirm savings' : 'Remove box'}
             </p>
 
             <div className="my-5 flex flex-col items-center">
               <div
-                className={`flex h-20 w-20 flex-col items-center justify-center rounded-2xl text-2xl font-extrabold shadow-lg tabular-nums ${
+                className={`flex h-20 w-20 flex-col items-center justify-center rounded-xl text-2xl font-bold tabular-nums ${
                   pendingToggle.action === 'save'
-                    ? 'accent-gradient text-white'
-                    : 'border border-red-500/30 bg-red-500/12 text-red-500 dark:text-red-300'
+                    ? 'accent-gradient'
+                    : 'border border-[#C73C50]/30 bg-[#C73C50]/10 text-[#C73C50] dark:text-[#EC7F90]'
                 }`}
               >
                 {formatPeso(pendingToggle.amount)}
               </div>
 
-              <h2 className="mt-4 text-[17px] font-bold text-[#1C1532] dark:text-white">
+              <h2 className="mt-4 text-[16px] font-semibold text-[#221F30] dark:text-[#ECEBF2]">
                 {pendingToggle.action === 'save'
                   ? `Mark ${formatPeso(pendingToggle.amount)} as saved?`
                   : `Uncheck ${formatPeso(pendingToggle.amount)}?`}
@@ -1429,26 +1410,26 @@ export default function App() {
               <button
                 type="button"
                 onClick={confirmPendingToggle}
-                className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold transition-all active:scale-[0.98] ${
+                className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold transition-colors ${
                   pendingToggle.action === 'save' ? 'cta-btn' : 'danger-btn'
                 }`}
               >
                 {pendingToggle.action === 'save' ? (
                   <>
                     <CheckIcon className="h-4 w-4" />
-                    <span>Yes, Mark as Saved</span>
+                    <span>Mark as saved</span>
                   </>
                 ) : (
                   <>
                     <UndoIcon className="h-4 w-4" />
-                    <span>Yes, Uncheck Box</span>
+                    <span>Uncheck box</span>
                   </>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => setPendingToggle(null)}
-                className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] dark:text-[#DDD6FE]"
+                className="stat-box w-full rounded-xl py-2.5 text-[12px] font-semibold text-[#463F5D] transition-colors dark:text-[#D9D6E8]"
               >
                 Cancel
               </button>
@@ -1464,17 +1445,17 @@ export default function App() {
           aria-modal="true"
           aria-labelledby="random-pick-title"
           onClick={closeRandomModal}
-          className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0814]/70 p-5 backdrop-blur-sm"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#12101B]/60 p-5 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="hero-card w-full max-w-[340px] rounded-[24px] p-6 text-center"
+            className="hero-card w-full max-w-[340px] rounded-2xl p-6 text-center"
           >
             <p
               id="random-pick-title"
-              className="accent-text text-[12px] font-semibold uppercase tracking-wider"
+              className="accent-text text-[11px] font-semibold uppercase tracking-wider"
             >
-              {isRolling ? 'Rolling...' : 'Random Box Pick'}
+              {isRolling ? 'Rolling...' : 'Random pick'}
             </p>
 
             {/* Budget Range Chips */}
@@ -1486,10 +1467,10 @@ export default function App() {
                     key={range.id}
                     type="button"
                     onClick={() => handleChangeRandomRange(range.id)}
-                    className={`rounded-lg py-1.5 text-[11px] font-semibold transition-all ${
+                    className={`rounded-lg py-1.5 text-[11px] font-semibold tabular-nums transition-colors ${
                       active
                         ? 'accent-pill-active'
-                        : 'stat-box text-[#5D527C] hover:border-[var(--accent-soft)] dark:text-[#B8AFD1]'
+                        : 'stat-box text-[#5D5674] hover:text-[#221F30] dark:text-[#AAA4BE] dark:hover:text-[#ECEBF2]'
                     }`}
                   >
                     {range.label}
@@ -1502,15 +1483,15 @@ export default function App() {
               {randomPick !== null ? (
                 <div
                   key={isRolling ? 'rolling' : `landed-${rollLandId}`}
-                  className={`accent-gradient flex h-24 w-24 items-center justify-center rounded-2xl text-[26px] font-extrabold text-white tabular-nums select-none ${
-                    isRolling ? 'random-tile-rolling opacity-90' : 'random-tile-landed'
+                  className={`accent-gradient flex h-24 w-24 items-center justify-center rounded-xl text-[26px] font-bold tabular-nums select-none ${
+                    isRolling ? 'random-tile-rolling' : 'random-tile-landed'
                   }`}
                 >
                   {formatPeso(randomPick)}
                 </div>
               ) : (
-                <div className="stat-box flex h-24 w-full items-center justify-center rounded-2xl px-4 text-xs font-semibold text-[#70678A] dark:text-[#A89EC4]">
-                  All boxes in this range are saved!
+                <div className="stat-box flex h-24 w-full items-center justify-center rounded-xl px-4 text-xs font-medium text-[#69647C] dark:text-[#9993AD]">
+                  No unsaved boxes in this range.
                 </div>
               )}
             </div>
@@ -1520,25 +1501,25 @@ export default function App() {
                 type="button"
                 disabled={randomPick === null || isRolling}
                 onClick={handleSaveRandomPick}
-                className="cta-btn flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold text-white disabled:opacity-45"
+                className="cta-btn flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold disabled:opacity-45"
               >
                 <CheckIcon className="h-4 w-4" />
-                <span>{isRolling ? 'Rolling...' : 'Mark as Saved'}</span>
+                <span>{isRolling ? 'Rolling...' : 'Mark as saved'}</span>
               </button>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   disabled={randomPick === null || isRolling}
                   onClick={handleRollAgain}
-                  className="stat-box flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12px] font-semibold text-[#4C3F6B] transition-colors hover:border-[var(--accent-soft)] disabled:opacity-45 dark:text-[#DDD6FE]"
+                  className="stat-box flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12px] font-semibold text-[#463F5D] transition-colors disabled:opacity-45 dark:text-[#D9D6E8]"
                 >
                   <RefreshIcon className={isRolling ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
-                  <span>Roll Again</span>
+                  <span>Roll again</span>
                 </button>
                 <button
                   type="button"
                   onClick={closeRandomModal}
-                  className="rounded-xl py-2.5 text-[12px] font-semibold text-[#7A7194] transition-colors hover:text-[#1C1532] dark:text-[#9A90B8] dark:hover:text-white"
+                  className="rounded-xl py-2.5 text-[12px] font-semibold text-[#69647C] transition-colors hover:text-[#221F30] dark:text-[#9993AD] dark:hover:text-[#ECEBF2]"
                 >
                   Cancel
                 </button>
@@ -1548,7 +1529,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Milestone Celebration Modal + Confetti */}
+      {/* Milestone / Month Celebration Modal */}
       {milestone && (
         <>
           <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
@@ -1574,54 +1555,38 @@ export default function App() {
             aria-modal="true"
             aria-labelledby="milestone-title"
             onClick={() => setMilestone(null)}
-            className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0814]/70 p-5 backdrop-blur-sm"
+            className="fixed inset-0 z-40 flex items-center justify-center bg-[#12101B]/60 p-5 backdrop-blur-xs"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="hero-card w-full max-w-[330px] rounded-[24px] p-6 text-center"
+              className="hero-card w-full max-w-[320px] rounded-2xl p-6 text-center"
             >
-              <div className="accent-gradient mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl text-white">
-                <svg
-                  className="h-8 w-8"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-                  <path d="M4 22h16" />
-                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-                </svg>
+              <div className="accent-gradient mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl">
+                <TrophyIcon className="h-7 w-7" />
               </div>
 
-              <p className="accent-text text-[12px] font-semibold uppercase tracking-wider">
+              <p className="accent-text text-[11px] font-semibold uppercase tracking-wider">
                 {milestone.badge}
               </p>
               <h2
                 id="milestone-title"
-                className="mt-1 text-[22px] font-extrabold tracking-tight text-[#1C1532] dark:text-white"
+                className="mt-1 text-[20px] font-bold tracking-tight text-[#221F30] dark:text-[#ECEBF2]"
               >
                 {milestone.title}
               </h2>
               <p className="accent-text mt-2 text-lg font-bold tabular-nums">
                 {formatPeso(milestone.amount)}
               </p>
-              <p className="mt-0.5 text-[12px] font-medium text-[#70678A] tabular-nums dark:text-[#A89EC4]">
+              <p className="mt-0.5 text-[12px] font-medium text-[#69647C] tabular-nums dark:text-[#9993AD]">
                 {milestone.subtext}
               </p>
 
               <button
                 type="button"
                 onClick={() => setMilestone(null)}
-                className="cta-btn mt-6 w-full rounded-xl py-2.5 text-[13px] font-semibold text-white"
+                className="cta-btn mt-5 w-full rounded-xl py-2.5 text-[13px] font-semibold"
               >
-                Keep Going
+                Continue
               </button>
             </div>
           </div>
@@ -1636,42 +1601,23 @@ export default function App() {
           role="status"
           aria-live="polite"
           onClick={() => setToast(null)}
-          className={`toast-pop fixed left-1/2 top-20 z-50 w-[min(calc(100vw-2rem),340px)] overflow-hidden rounded-2xl border px-4 py-3 text-left backdrop-blur-xl ${
-            toast.type === 'saved'
-              ? 'toast-saved-card text-white'
-              : toast.type === 'removed'
-                ? 'border-red-400/35 bg-[#241322]/95 text-white shadow-[0_14px_34px_-8px_rgba(239,68,68,0.45)]'
-                : toast.type === 'error'
-                  ? 'border-red-500/45 bg-[#2A1219]/95 text-red-100 shadow-[0_14px_34px_-8px_rgba(239,68,68,0.5)]'
-                  : 'border-[var(--accent-soft)]/35 bg-[#1B1330]/95 text-white shadow-xl'
-          }`}
+          className="toast-pop toast-surface fixed left-1/2 top-20 z-50 w-[min(calc(100vw-2rem),328px)] overflow-hidden rounded-xl px-3.5 py-2.5 text-left"
         >
           <div className="flex items-center gap-3">
             {toast.type === 'saved' && (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-500 text-white shadow-md shadow-emerald-500/35">
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2FA67E] text-[#F6F6FA]">
+                <CheckIcon className="h-4 w-4" />
               </span>
             )}
 
             {toast.type === 'removed' && (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-500/20 text-red-300 ring-1 ring-red-400/30">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#C73C50]/14 text-[#C73C50] dark:text-[#EC7F90]">
                 <svg
                   className="h-4 w-4"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.5"
+                  strokeWidth="2.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
@@ -1682,13 +1628,13 @@ export default function App() {
             )}
 
             {toast.type === 'error' && (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-500/25 text-red-300 ring-1 ring-red-400/35">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#C73C50]/14 text-[#C73C50] dark:text-[#EC7F90]">
                 <svg
                   className="h-4 w-4"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.4"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
@@ -1702,30 +1648,32 @@ export default function App() {
             <div className="min-w-0 flex-1">
               {toast.type === 'saved' ? (
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-[17px] font-extrabold tracking-tight text-emerald-300 tabular-nums">
+                  <span className="text-[16px] font-bold tracking-tight text-[#1E7C5D] tabular-nums dark:text-[#6AD1AC]">
                     +{toast.amount}
                   </span>
-                  <span className="text-[14px] font-bold text-white">{toast.title}</span>
+                  <span className="text-[13px] font-semibold text-[#221F30] dark:text-[#ECEBF2]">
+                    {toast.title}
+                  </span>
                 </div>
               ) : (
-                <p className="text-[13px] font-bold leading-snug">{toast.title}</p>
+                <p className="text-[13px] font-semibold leading-snug">{toast.title}</p>
               )}
             </div>
 
             {toast.badge && (
-              <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-bold text-[#DDD6FE] tabular-nums">
+              <span className="stat-box shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold text-[#69647C] tabular-nums dark:text-[#AAA4BE]">
                 {toast.badge}
               </span>
             )}
           </div>
 
           <div
-            className={`toast-timer absolute inset-x-0 bottom-0 h-[3px] ${
+            className={`toast-timer absolute inset-x-0 bottom-0 h-[2px] ${
               toast.type === 'saved'
-                ? 'bg-gradient-to-r from-emerald-400 via-[var(--accent-soft)] to-[var(--accent-from)]'
+                ? 'bg-[#2FA67E]'
                 : toast.type === 'removed' || toast.type === 'error'
-                  ? 'bg-red-400'
-                  : 'bg-[var(--accent-soft)]'
+                  ? 'bg-[#C73C50]'
+                  : 'bg-[var(--accent-to)]'
             }`}
           />
         </button>
