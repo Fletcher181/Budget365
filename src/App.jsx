@@ -773,9 +773,11 @@ export default function App() {
       <div className="app-bg flex min-h-screen flex-col items-center justify-center gap-3 px-5 text-[#221F30] dark:text-[#ECEBF2]">
         <div className="relative flex h-12 w-12 items-center justify-center">
           <div className="absolute inset-0 animate-spin rounded-xl border-2 border-[var(--accent-soft)]/25 border-t-[var(--accent-to)]" />
-          <div className="accent-gradient flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold">
-            ₱
-          </div>
+          <img
+            src="/logo.jpg"
+            alt="Budget365 logo"
+            className="h-9 w-9 rounded-lg object-cover"
+          />
         </div>
         <p className="text-xs font-medium text-[#69647C] dark:text-[#9993AD]">Loading...</p>
       </div>

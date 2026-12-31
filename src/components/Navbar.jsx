@@ -58,9 +58,11 @@ export default function Navbar({
           onClick={scrollToTop}
           className="group flex min-w-0 items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-soft)]"
         >
-          <span className="accent-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] font-extrabold text-white transition-transform group-hover:scale-105">
-            ₱
-          </span>
+          <img
+            src="/logo.jpg"
+            alt="Budget365 logo"
+            className="h-9 w-9 shrink-0 rounded-xl object-cover"
+          />
           <span className="min-w-0">
             <span className="block truncate text-[15px] font-bold leading-tight tracking-tight text-[#221E33] sm:text-[16px] dark:text-[#EDEDF4]">
               Budget365

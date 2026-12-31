@@ -4,13 +4,13 @@
   "description": "Track your 365-day peso savings challenge from ₱1 to ₱365 and reach your ₱66,795 goal.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0814",
-  "theme_color": "#7c3aed",
+  "background_color": "#14121b",
+  "theme_color": "#6c47d6",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/logo.jpg",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]

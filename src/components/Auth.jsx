@@ -469,9 +469,11 @@ export default function Auth({
       <nav aria-label="Main navigation" className="navbar-glass sticky top-0 z-30 w-full">
         <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="accent-gradient flex h-9 w-9 items-center justify-center rounded-xl text-[15px] font-bold">
-              ₱
-            </span>
+            <img
+              src="/logo.jpg"
+              alt="Budget365 logo"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover"
+            />
             <span>
               <span className="block text-[15px] font-bold leading-tight tracking-tight text-[#221F30] sm:text-[16px] dark:text-[#ECEBF2]">
                 Budget365
